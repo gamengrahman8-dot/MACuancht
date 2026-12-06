@@ -326,6 +326,37 @@ body.tg .logo{background:linear-gradient(90deg,#6ab3f3,#3390ec);-webkit-backgrou
 body.tg .adc{background:rgba(51,144,236,.14)}
 body.light select option{background:#fff}
 body.light .sw2.on{border-color:#222}
+
+/* ---------- گرافیک ---------- */
+.menu.attm{max-height:60vh;overflow:auto}
+.av{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.row{margin:2px 8px;border-radius:16px;transition:background .18s,transform .12s}
+.row:active{transform:scale(.98)}
+.btn{transition:transform .12s,filter .15s}.btn:active{transform:scale(.97)}.btn:hover{filter:brightness(1.08)}
+#brand{border-bottom:1px solid var(--line)}
+.adc{border:0;border-radius:14px;background:linear-gradient(120deg,rgba(51,144,236,.25),rgba(124,92,255,.22))!important}
+#q{border-radius:24px;padding-inline:18px}
+#nav button b,#nav button svg{padding:3px 16px;box-sizing:content-box;border-radius:16px;transition:background .2s}
+#nav .on svg{background:color-mix(in srgb,var(--a) 22%,transparent)}
+.fab{background:linear-gradient(135deg,#3aa0ff,#7c5cff);transition:transform .2s}.fab:active{transform:scale(.9) rotate(20deg)}
+.m{box-shadow:0 1px 2px rgba(0,0,0,.22)}
+.m.pop{animation:pop .28s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.92)}}
+.menu{animation:pop .2s ease-out;border-radius:18px}
+.modal .box{animation:rise .24s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.card{border:1px solid var(--line)}
+#splash .logo{animation:breathe 1.2s ease-in-out infinite alternate}
+@keyframes breathe{to{transform:scale(1.08)}}
+.fx{position:fixed;top:-50px;z-index:250;pointer-events:none;font-style:normal;animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.bvb{display:block;width:240px;max-width:100%;height:140px;border-radius:14px;background:linear-gradient(135deg,#1f3b57,#3b2d63);color:#fff;font-weight:600;direction:rtl;margin:4px 0}
+.spd{font-size:13px;padding:2px 10px;border-radius:10px;background:rgba(128,128,128,.25);direction:ltr}
+.prog{position:fixed;left:16px;right:16px;bottom:90px;z-index:90;padding:14px;border-radius:18px;background:var(--sheet,#20242a);box-shadow:0 10px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px;text-align:center}
+.prog progress{width:100%;accent-color:var(--a)}
+canvas.pad{width:100%;max-width:min(420px,55vh);aspect-ratio:1;align-self:center;flex:none;background:#fff;border-radius:18px;touch-action:none;border:1px solid var(--line)}
+.ths .sw2{border-color:rgba(128,128,128,.4)}.ths .sw2.on{border-color:var(--b);transform:scale(1.15)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -402,6 +433,9 @@ body.light .sw2.on{border-color:#222}
         <button data-a="video">ارسال ویدیو</button>
         <button data-a="voice">ضبط پیام صوتی</button>
         <button data-a="sticker">استیکر</button>
+        <button data-a="draw">نقاشی</button>
+        <button data-a="dice">تاس</button>
+        <button data-a="coin">شیر یا خط</button>
         <button data-a="sched">ارسال زمان‌بندی‌شده</button>
         <button data-a="poll" id="pollItem">نظرسنجی</button>
       </div>
@@ -458,7 +492,9 @@ const pins=()=>({bot:{type:'bot',name:'ربات ماکوان',icon:'M',sub:'پا
 const isOwner=d=>!!d&&d.owner===uid,isAdm=d=>!!(d&&d.admins&&d.admins[uid]),staff=d=>isOwner(d)||isAdm(d);
 const kind=d=>d.type==='channel'?'کانال':'گروه';
 const toast=t=>{const d=el('div','',t);d.id='toast';document.body.append(d);setTimeout(()=>d.remove(),2400)};
-const setAv=(n,photo,name)=>{n.style.backgroundImage=photo?`url(${photo})`:'';n.textContent=photo?'':(Array.from((name||'?').trim())[0]||'?').toUpperCase()};
+const AVG=[['#ff885e','#ff516a'],['#ffcd6a','#ffa85c'],['#82b1ff','#665fff'],['#a0de7e','#54cb68'],['#53edd6','#28c9b7'],['#72d5fd','#2a9ef1'],['#e0a2f3','#d669ed']];
+const avBg=t=>{const c=AVG[Array.from(t||'?').reduce((a,x)=>a+x.codePointAt(0),0)%AVG.length];return `linear-gradient(${c[0]},${c[1]})`};
+const setAv=(n,photo,name)=>{n.style.backgroundImage=photo?`url(${photo})`:avBg(name);n.style.color='#fff';n.textContent=photo?'':(Array.from((name||'?').trim())[0]||'?').toUpperCase()};
 const pick=i=>new Promise(r=>{i.value='';i.onchange=()=>r(i.files[0]);i.click()});
 const pickMany=i=>new Promise(r=>{i.value='';i.onchange=()=>r([...i.files]);i.click()});
 const readURL=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)});
@@ -860,8 +896,9 @@ async function openChat(id,preset){
     if(m.file){const a=el('a','f','فایل: '+m.file.name);a.href=m.file.data;a.download=m.file.name;d.append(a)}
     if(m.poll)d.append(pollEl(m,key,id));
     if(m.loc)d.append(locEl(m.loc));
-    if(m.audio){const w=el('div','au');w.append(el('b',null,''+m.audio.name));const au=document.createElement('audio');au.controls=true;au.preload='none';au.src=m.audio.data;au.onpointerdown=e=>e.stopPropagation();w.append(au);d.append(w)}
-    if(m.video){const v=document.createElement('video');v.src=m.video.data;v.playsInline=true;v.preload='metadata';v.onpointerdown=e=>e.stopPropagation();
+    if(m.audio){const w=el('div','au');w.append(el('b',null,''+m.audio.name));const au=document.createElement('audio');au.controls=true;au.preload='none';au.src=m.audio.data;au.onpointerdown=e=>e.stopPropagation();w.append(au,speedBtn(au));d.append(w)}
+    if(m.video&&m.video.path)d.append(bigVideo(m.video));
+    else if(m.video){const v=document.createElement('video');v.src=m.video.data;v.playsInline=true;v.preload='metadata';v.onpointerdown=e=>e.stopPropagation();
       if(m.video.round){v.className='vm';v.onclick=()=>{if(v.paused){v.muted=false;v.play()}else v.pause()}}else{v.className='mv';v.controls=true}d.append(v)}
     if(m.text)linkify(d,m.text);
     if(m.re&&Object.keys(m.re).length){
@@ -885,6 +922,7 @@ async function openChat(id,preset){
   const u1=onChildAdded(q,async s=>{
     if(cur!==id)return;const box=$('msgs'),nb=box.scrollHeight-box.scrollTop-box.clientHeight<120,m=s.val();if(m.ts<=(LOCAL.cleared[id]||0))return;const d=await build(m,s.key);
     const day=new Date(m.ts).toDateString();if(day!==lastDay){lastDay=day;box.append(el('div','dv',dayLabel(m.ts)))}
+    if(m.ts>openedAt){d.classList.add('pop');d.addEventListener('animationend',()=>d.classList.remove('pop'),{once:true});party(m.text)}
     box.append(d);if(nb||m.uid===uid)box.scrollTop=box.scrollHeight;
     if(type==='dm'&&m.uid!==uid&&!(m.seen&&m.seen[uid]))seenMark(id,s.key);
     if(m.uid!==uid&&m.ts>openedAt){if(S.snd&&!LOCAL.muted[id])beep();markRead(id)}
@@ -912,7 +950,7 @@ function msgMenu(m,key,id){
     add('ارسال به چت دیگر',()=>forwardMsg(m));
     if(grp&&staff(d))add(d.pinned&&d.pinned.k===key?'برداشتن سنجاق':'سنجاق کردن',()=>pinMsg(m,key,id));
     if(m.uid!==uid&&!isPin(id))add('گزارش پیام',()=>reportModal('message',key,d.name||'',{chat:id,msgText:(m.text||'').slice(0,200),sender:m.uid}));
-    if(m.uid===uid||staff(d))add('حذف',()=>{if(confirm('این پیام حذف شود؟'))remove(ref(db,'messages/'+id+'/'+key))});
+    if(m.uid===uid||staff(d))add('حذف',()=>{if(confirm('این پیام حذف شود؟'))remove(ref(db,'messages/'+id+'/'+key)).then(()=>{const p=m.video&&m.video.path;if(p&&p.startsWith('media/'+id+'/')&&m.uid===uid)remove(ref(db,p)).catch(()=>{})})});
   });
 }
 let replyTo=null;
@@ -1057,15 +1095,91 @@ async function startVideo(){
     }else if(rec.state!=='inactive')rec.stop();
   };
 }
+const VMAX=50*1024*1024,VCH=600*1024;
 const sendVideoFile=async()=>{
   if(locked(curData,'video'))return lockToast();
   const f=await pick($('fMedia'));if(!f)return;
+  const id=cur,d=curData;
   if(!f.type.startsWith('video/'))return toast('فقط فایل ویدیو انتخاب کن');
-  if(f.size>5*1024*1024)return toast('حداکثر حجم ویدیو ۵ مگابایت است');
-  const data=await readURL(f),dur=await new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>r(v.duration);v.onerror=()=>r(0);v.src=data});
-  if(!dur)return toast('ویدیو قابل پخش نیست');if(dur>601)return toast('حداکثر مدت ویدیو ۱۰ دقیقه است');
-  toast('در حال آپلود ویدیو...');post({video:{data,name:f.name,dur:Math.round(dur)}}).catch(()=>toast('ارسال نشد'));
+  if(GUEST)return guestMsg();
+  if(f.size>VMAX)return toast('حداکثر حجم ویدیو ۵۰ مگابایت است؛ اول آن را فشرده کن');
+  if(!id||!isMember()||!canPostIn(d))return;
+  if(d.type==='dm'){const er=await dmAllowed(Object.keys(d.members||{}).find(k=>k!==uid));if(er)return toast(er)}
+  const url=URL.createObjectURL(f),dur=await new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>r(v.duration);v.onerror=()=>r(0);v.src=url});
+  URL.revokeObjectURL(url);
+  if(!dur)return toast('ویدیو قابل پخش نیست');if(dur>1201)return toast('حداکثر مدت ویدیو ۲۰ دقیقه است');
+  const vid=push(ref(db,'media/'+id)).key,path='media/'+id+'/'+vid,n=Math.ceil(f.size/VCH);
+  const box=el('div','prog'),tx=el('span',null,'آپلود ویدیو ۰٪'),bar=el('progress'),cn=el('button','btn g','لغو');let stop=false;
+  bar.max=n;bar.value=0;cn.onclick=()=>{stop=true;cn.disabled=true};box.append(tx,bar,cn);document.body.append(box);
+  try{
+    for(let k=0;k<n;k++){
+      if(stop)throw new Error('cancel');
+      const part=await readURL(f.slice(k*VCH,(k+1)*VCH));
+      await set(ref(db,path+'/'+k),part.slice(part.indexOf(',')+1));
+      bar.value=k+1;tx.textContent='آپلود ویدیو '+Math.round((k+1)*100/n).toLocaleString(LOC)+'٪';
+    }
+    if(stop)throw new Error('cancel');
+    const now=chats[id]||d;
+    if(!canPostIn(now)||locked(now,'video'))throw new Error('locked');
+    const ts=Date.now();
+    await push(ref(db,'messages/'+id),{uid,ts,video:{path,n,size:f.size,mime:f.type,name:f.name,dur:Math.round(dur)}});
+    if(!isPin(id))await update(ref(db,'chats/'+id),{lastTs:ts,lastBy:uid,lastText:'ویدیو'});
+    toast('ویدیو ارسال شد');
+  }catch(e){
+    remove(ref(db,path)).catch(()=>{});
+    toast(e.message==='cancel'?'آپلود لغو شد':e.message==='locked'?'مدیر این نوع ارسال را قفل کرده است':'آپلود نشد؛ قوانین Firebase برای media را بررسی کن');
+  }finally{box.remove()}
 };
+function bigVideo(v){
+  const w=el('div','bv'),b=el('button','bvb'),mm=Math.floor(v.dur/60)+':'+String(v.dur%60).padStart(2,'0');
+  const label='▶  '+mm+' • '+(v.size/1048576).toFixed(1)+' MB';b.textContent=label;w.append(b);
+  b.onpointerdown=e=>e.stopPropagation();
+  b.onclick=async e=>{
+    e.stopPropagation();if(b.disabled)return;b.disabled=true;
+    try{
+      const parts=[];
+      for(let k=0;k<v.n;k++){
+        const t=(await get(ref(db,v.path+'/'+k))).val();if(!t)throw new Error('missing');
+        parts.push(Uint8Array.from(atob(t),c=>c.charCodeAt(0)));
+        b.textContent='در حال دریافت '+Math.round((k+1)*100/v.n).toLocaleString(LOC)+'٪';
+      }
+      const p=document.createElement('video');p.className='mv';p.controls=true;p.playsInline=true;p.src=URL.createObjectURL(new Blob(parts,{type:v.mime||'video/mp4'}));
+      p.onpointerdown=ev=>ev.stopPropagation();w.replaceChildren(p,speedBtn(p));p.play().catch(()=>{});
+    }catch(err){b.disabled=false;b.textContent=label;toast('دریافت ویدیو ممکن نشد')}
+  };
+  return w;
+}
+function speedBtn(m){
+  const b=el('button','spd','1x');b.onpointerdown=e=>e.stopPropagation();
+  b.onclick=e=>{e.stopPropagation();const r=m.playbackRate>=2?1:m.playbackRate+.5;m.defaultPlaybackRate=m.playbackRate=r;b.textContent=r+'x'};
+  return b;
+}
+function drawModal(){
+  modal((b,close)=>{
+    b.append(el('h3',null,'نقاشی'));
+    const c=el('canvas','pad'),x=c.getContext('2d');c.width=600;c.height=600;
+    const clear=()=>{x.fillStyle='#fff';x.fillRect(0,0,600,600)};clear();
+    let col='#111111',on=false,last,used=false;
+    const pos=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*600/r.height]};
+    const line=(a,z)=>{x.strokeStyle=col;x.lineWidth=col==='#ffffff'?36:7;x.lineCap='round';x.beginPath();x.moveTo(...a);x.lineTo(...z);x.stroke();used=true};
+    c.onpointerdown=e=>{on=true;c.setPointerCapture(e.pointerId);last=pos(e);line(last,last)};
+    c.onpointermove=e=>{if(!on)return;const p=pos(e);line(last,p);last=p};
+    c.onpointerup=c.onpointercancel=()=>on=false;
+    const pal=el('div','ths');
+    ['#111111','#e11d48','#f59e0b','#16a34a','#2481cc','#7c3aed','#ffffff'].forEach((k,i)=>{const s=el('button','sw2'+(i?'':' on'));s.style.background=k;s.title=k==='#ffffff'?'پاک‌کن':'';s.onclick=()=>{col=k;pal.querySelectorAll('.sw2').forEach(y=>y.classList.toggle('on',y===s))};pal.append(s)});
+    const ok=el('button','btn','ارسال نقاشی'),cl=el('button','btn g','پاک کردن همه');
+    ok.onclick=()=>{if(!used)return toast('اول چیزی بکش');close();post({img:c.toDataURL('image/jpeg',.8)}).catch(()=>toast('ارسال نشد'))};
+    cl.onclick=()=>{clear();used=false};
+    b.append(c,pal,ok,cl);closeBtn(b,close);
+  });
+}
+const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+const rollDice=()=>post({text:'🎲 '+'⚀⚁⚂⚃⚄⚅'[rnd(6)]}).catch(()=>toast('ارسال نشد'));
+const flipCoin=()=>post({text:'🪙 '+(rnd(2)?'شیر':'خط')}).catch(()=>toast('ارسال نشد'));
+function party(t){
+  const m=(t||'').match(/🎉|🥳|🎂|❤️|🔥/u);if(!m||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(let k=0;k<26;k++){const p=el('i','fx ut',m[0]);p.style.left=Math.random()*100+'vw';p.style.animationDelay=Math.random()*.7+'s';p.style.fontSize=18+Math.random()*22+'px';document.body.append(p);setTimeout(()=>p.remove(),3400)}
+}
 {let mdown=false,msx=0,msy=0,mtimer=null,VRc=null,lastTap=0,tapTm=null;const mic=$('mic');
  mic.addEventListener('pointerdown',e=>{
   e.preventDefault();if(!curData||!canPostIn(curData))return;mdown=true;msx=e.clientX;msy=e.clientY;try{mic.setPointerCapture(e.pointerId)}catch(_){}
@@ -1082,7 +1196,7 @@ const sendVideoFile=async()=>{
 }
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();const q=$('q');if(q){showView('chats');q.focus()}}});
 $('attBtn').onclick=e=>{e.stopPropagation();toggle('attMenu')};
-$('attMenu').onclick=e=>{const a=e.target.dataset.a;if(a==='img')sendImage();if(a==='file')sendFile();if(a==='music')sendMusic();if(a==='poll')openPoll();if(a==='loc')sendLoc();if(a==='voice')voiceRec();if(a==='video')sendVideoFile();if(a==='vmsg')startVideo();if(a==='sticker')stickerModal();if(a==='sched')schedModal()};
+$('attMenu').onclick=e=>{const a=e.target.dataset.a;if(a==='img')sendImage();if(a==='file')sendFile();if(a==='music')sendMusic();if(a==='poll')openPoll();if(a==='loc')sendLoc();if(a==='voice')voiceRec();if(a==='video')sendVideoFile();if(a==='vmsg')startVideo();if(a==='sticker')stickerModal();if(a==='draw')drawModal();if(a==='dice')rollDice();if(a==='coin')flipCoin();if(a==='sched')schedModal()};
 const openPoll=()=>{
   modal((b,close)=>{
     b.append(el('h3',null,'نظرسنجی جدید'));
@@ -1123,7 +1237,7 @@ function groupPerms(b,id,d){
 function closeCur(){if(stopMsgs)stopMsgs();cur=null;$('chat').classList.add('hide');$('ph').classList.remove('hide');$('app').classList.remove('in')}
 async function nukeChat(id,d){
   if(d.handle===OFFICIAL)throw new Error('official');
-  const up={['chats/'+id]:null,['messages/'+id]:null,['stories/'+id]:null,['storyMedia/'+id]:null,['storyViews/'+id]:null};
+  const up={['chats/'+id]:null,['messages/'+id]:null,['media/'+id]:null,['stories/'+id]:null,['storyMedia/'+id]:null,['storyViews/'+id]:null};
   if(d.handle)up['handles/'+d.handle]=null;
   Object.keys(d.members||{}).forEach(u=>up['userChats/'+u+'/'+id]=null);
   await update(ref(db),up);delete chats[id];renderList();
@@ -1369,7 +1483,7 @@ async function delChat(){
   const d=curData,id=cur;
   if(d.handle===OFFICIAL)return toast('کانال رسمی ماکوان قابل حذف نیست');
   if(!confirm('«'+d.name+'» برای همیشه حذف شود؟'))return;
-  const up={['chats/'+id]:null,['messages/'+id]:null,['stories/'+id]:null,['storyMedia/'+id]:null,['storyViews/'+id]:null};
+  const up={['chats/'+id]:null,['messages/'+id]:null,['media/'+id]:null,['stories/'+id]:null,['storyMedia/'+id]:null,['storyViews/'+id]:null};
   if(d.handle)up['handles/'+d.handle]=null;
   Object.keys(d.members||{}).forEach(u=>up['userChats/'+u+'/'+id]=null);
   await update(ref(db),up);
@@ -2560,6 +2674,7 @@ const EN={
 "ترک گروه":"Leave group","ترک کانال":"Leave channel","حذف گروه":"Delete group","حذف کانال":"Delete channel","ویرایش گروه":"Edit group","ویرایش کانال":"Edit channel","ثبت استوری گروه":"Post group story","ثبت استوری کانال":"Post channel story","پیوستن به گروه":"Join group","پیوستن به کانال":"Join channel","حذف از گروه":"Remove from group","حذف از کانال":"Remove from channel","نقش: عضو":"Role: member","نقش: مالک":"Role: owner","نقش: مدیر":"Role: admin","استوری گروه":"Group story","استوری کانال":"Channel story","ثبت استوری":"Post story","پیامی ارسال نشد":"Message not sent","مدیریت گروه":"Manage group","مهمان":"Guest","شما خودِ پشتیبان هستید":"You are the support account","قفل برنامه غیرفعال شود؟":"Disable app lock?","رمز ۴ رقمی جدید را وارد کن":"Enter a new 4-digit PIN","یک آدرس «+» از جیمیل خودت ساخته می‌شود (مثل name+macuan2@gmail.com) که به همان صندوق می‌رسد؛ با آن یک حساب جدا با رمز عبور ثبت‌نام می‌شود.":"A «+» address is made from your Gmail (like name+macuan2@gmail.com) that reaches the same inbox; you sign up a separate account with it using a password.","رمز عبور را وارد کن (یا با گوگل وارد شو)":"Enter your password (or sign in with Google)","ورود بدون حساب":"Continue as guest","حالت مهمان":"Guest mode","ورود / ثبت‌نام":"Sign in / Sign up","برای انجام این کار باید ثبت‌نام کنید":"You need to sign up to do this","ورود یا ثبت‌نام برای پیام دادن":"Sign in or sign up to send messages","ورود مهمان در Firebase فعال نیست":"Guest sign-in is not enabled in Firebase","برای شروع ضبط دکمه قرمز را بزن":"Tap the red button to start recording","در حال ضبط...":"Recording...","● ضبط":"● Record","■ ارسال":"■ Send","چرخش دوربین":"Flip camera","لغو":"Cancel","‹ برای لغو بکش":"‹ Slide to cancel","نگه دار برای ویس · دو بار لمس برای ویدیو":"Hold for voice · double-tap for video","پیام ویدیویی":"Video message","ارسال ویدیو":"Send video","ویدیو":"Video","پیام صوتی":"Voice message","مرورگر از ضبط ویدیو پشتیبانی نمی‌کند":"Your browser does not support video recording","دسترسی به دوربین داده نشد":"Camera access denied","ویدیو خیلی کوتاه است":"Video is too short","ویدیو خیلی طولانی است":"Video is too long","دوربین دیگر در دسترس نیست":"The other camera is not available","فقط فایل ویدیو انتخاب کن":"Choose a video file only","حداکثر حجم ویدیو ۵ مگابایت است":"Maximum video size is 5 MB","حداکثر مدت ویدیو ۱۰ دقیقه است":"Maximum video length is 10 minutes","ویدیو قابل پخش نیست":"Video cannot be played","در حال آپلود ویدیو...":"Uploading video...","در حال آپلود پست...":"Uploading post...","حجم ویدیو بیشتر از ۵ مگابایت است":"Video is larger than 5 MB","ویدیو قابل پخش نیست یا بیشتر از ۱۰ دقیقه است":"Video can't be played or is longer than 10 minutes","همه گفت‌وگوها":"All chats","خوانده‌نشده":"Unread","پیام شخصی":"Private","تلگرام":"Telegram","فقط مدیران کانال اعضا را می‌بینند":"Only channel admins can see members","عضو":"members","حساب‌ها":"Accounts","حساب فعلی":"Current account","حساب‌های ذخیره‌شده":"Saved accounts","افزودن حساب دوم با همین جیمیل":"Add a second account with the same Gmail","برای ساخت حساب دوم از این حساب خارج می‌شوی؛ ادامه؟":"You will be signed out to create a second account; continue?","به این حساب می‌روی؛ ادامه؟":"Switch to this account; continue?","برای حساب دوم با همان جیمیل، حساب فعلی باید Gmail باشد":"For a second account with the same Gmail, your current account must be Gmail","رمز عبور بساز و ثبت‌نام را بزن":"Create a password and tap Sign up","رمز عبور را وارد کن (یا با گوگل وارد شو)":"Enter your password (or sign in with Google)","قفل برنامه با رمز ۴ رقمی":"App lock (4-digit PIN)","رمز برنامه را وارد کن":"Enter app PIN","فعال":"On","غیرفعال":"Off","قفل فعال شد":"Lock enabled","قفل غیرفعال شد":"Lock disabled","رمز باید ۴ رقم باشد":"PIN must be 4 digits","پیام به پشتیبانی (@advon)":"Message support (@advon)","برای راهنمایی یا گزارش مشکل، با پشتیبانی ماکوان گفت‌وگو کن":"For help or to report a problem, chat with MACuan support","پشتیبان پیدا نشد":"Support not found","بی‌صدا کردن":"Mute","فعال کردن صدا":"Unmute","به ماکوان چت خوش آمدی":"Welcome to MACuan Cht","پیام‌رسان سریع، امن و زیبا":"Fast, secure and beautiful messenger","ماکوان چت":"MACuan Cht","یا با ایمیل وارد شو":"Or sign in with email","ایمیل":"Email","رمز عبور":"Password","ورود":"Sign in","ثبت‌نام":"Sign up","فراموشی رمز عبور":"Forgot password","ایمیل یا رمز عبور اشتباه است":"Wrong email or password","ایمیل معتبر نیست":"Invalid email","این ایمیل قبلاً ثبت شده است":"This email is already registered","رمز عبور حداقل ۶ کاراکتر باشد":"Password must be at least 6 characters","رمز عبور را وارد کن":"Enter your password","ورود با ایمیل در Firebase فعال نیست":"Email sign-in is not enabled in Firebase","تلاش بیش از حد؛ کمی بعد دوباره امتحان کن":"Too many attempts; try again later","اتصال برقرار نشد":"Could not connect","ورود انجام نشد":"Sign-in failed","ایمیل و رمز عبور را وارد کن":"Enter your email and password","ابتدا ایمیل را وارد کن":"Enter your email first","لینک بازیابی به ایمیل ارسال شد":"Recovery link sent to your email","حذف گفت‌وگو":"Delete chat","این گفت‌وگو از لیست تو حذف شود":"Remove this chat from your list","تلگرام":"Telegram","کانال تلگرام":"Telegram channel","ضبط پیام صوتی":"Record voice message","مرورگر از ضبط صدا پشتیبانی نمی‌کند":"Your browser does not support audio recording","دسترسی به میکروفون داده نشد":"Microphone access denied","در حال ضبط":"Recording","لغو":"Cancel","پیام صوتی خیلی طولانی است":"Voice message is too long","حالت آهسته":"Slow mode","ثانیه صبر کن":"seconds to wait","خاموش":"Off","ثانیه":"seconds","دقیقه":"min","ماکوان چت را در اینستاگرام دنبال کن":"Follow MACuan Chat on Instagram","تبلیغات":"Ad","بنر تبلیغاتی":"Advertising banner","عنوان":"Title","متن کوتاه":"Short text","ذخیره بنر":"Save banner","حذف بنر":"Remove banner","استوری در دسترس نیست":"Story unavailable","ماکو":"Maku","کانال رسمی ماکوان قابل حذف نیست":"The official MACuan channel cannot be deleted","متن استوری را بنویس":"Write your story text","متن استوری اینجا نمایش داده می‌شود":"Your story text appears here","عکس یا ویدیو":"Photo or video","حذف رسانه":"Remove media","ویدیو":"Video","دانلود شد":"Downloaded","دانلود نشد":"Download failed","دانلود":"Download","مشاهده پروفایل کامل":"View full profile","ارسال پیام به":"Send message to","پیام خصوصی به":"Private message to","چه خبر؟ چیزی بنویس":"What's new? Write something","دکمه‌ها و پوشه‌ها":"Buttons & folders","دکمه‌های بالای فهرست":"Buttons above the list","پنهان":"Hidden","نمایش":"Shown","پوشه‌ها":"Folders","کپی نام کاربری":"Copy username","اینستاگرام":"Instagram","اینستاگرام ماکوان":"MACuan Instagram","سبز":"Green","بی‌صدا":"Muted","سنجاق‌شده":"Pinned","مشکی":"Black","مکان":"Location","مکان فعلی":"Current location","مرورگر از مکان‌یابی پشتیبانی نمی‌کند":"Your browser does not support location","در حال یافتن مکان":"Finding your location","دسترسی به مکان داده نشد":"Location access denied","در حال برقراری تماس":"Connecting","میکروفون":"Microphone","پایان تماس":"End call","دوربین":"Camera","اتصال تماس برقرار نشد":"Could not connect the call","مرورگر از تماس پشتیبانی نمی‌کند":"Your browser does not support calls","دسترسی به میکروفون یا دوربین داده نشد":"Microphone or camera access denied","در حال تماس هستید":"You are already in a call","شروع تماس ممکن نشد":"Could not start the call","در حال زنگ خوردن":"Ringing","تماس رد شد":"Call declined","تماس پایان یافت":"Call ended","در حال اتصال":"Connecting","پاسخی داده نشد":"No answer","تماس تصویری ورودی":"Incoming video call","تماس صوتی ورودی":"Incoming voice call","رد":"Decline","درآمدزایی":"Monetization","عکس‌ها":"Photos","فایل‌ها":"Files","تماس صوتی":"Voice call","تماس تصویری":"Video call","درآمدزایی کانال":"Channel monetization","دنبال‌کننده":"Followers","کانال شما شرایط درآمدزایی را دارد":"Your channel is eligible for monetization","برای فعال‌سازی درآمدزایی حداقل ۱۰۰۰ دنبال‌کننده لازم است":"At least 1,000 followers are required to enable monetization","میانگین بازدید هر پست":"Average views per post","درآمد تخمینی":"Estimated earnings","درآمد بر پایهٔ نرخ آزمایشی ۰٫۵ دلار برای هر ۱۰۰۰ بازدید برآورد می‌شود؛ پرداخت واقعی نیاز به درگاه جداگانه دارد":"Earnings are estimated at a trial rate of $0.5 per 1,000 views; real payouts require a separate payment gateway","غیرفعال‌سازی درآمدزایی":"Disable monetization","فعال‌سازی درآمدزایی":"Enable monetization","درآمدزایی غیرفعال شد":"Monetization disabled","درآمدزایی فعال شد":"Monetization enabled","قفل: ۱۰۰۰ دنبال‌کننده لازم است":"Locked: 1,000 followers required","بازدید پست‌ها":"Post views","مدیریت کانال":"Manage channel","کاربران حذف‌شده":"Removed users","کاربر حذف‌شده‌ای نیست":"No removed users","بازگرداندن":"Restore","بازگردانده شد":"Restored","افزودن عضو":"Add member","عضو است":"Is a member","عضو اضافه شد":"Member added","شما از این گروه حذف شده‌اید":"You were removed from this group","شما از این کانال حذف شده‌اید":"You were removed from this channel","این کاربر حذف شده است":"This user was removed","جست‌وجو در مخاطبین، شماره یا @آیدی":"Search contacts, number or @ID","بستن گروه":"Close group","باز کردن گروه":"Open group","بسته":"closed","گروه بسته شد":"Group closed","گروه باز شد":"Group opened","گروه بسته است":"Group is closed","گروه بسته است؛ فقط مدیران می‌توانند پیام بدهند":"Group is closed; only admins can post","گروه بسته شد؛ فقط مدیران می‌توانند پیام بدهند":"Group closed; only admins can post","گروه باز شد؛ همه اعضا می‌توانند پیام بدهند":"Group opened; all members can post","بی‌صدا کردن":"Mute","فعال کردن صدا":"Unmute","بی‌صدا شد":"Muted","صدا فعال شد":"Unmuted","سنجاق چت":"Pin chat","برداشتن سنجاق چت":"Unpin chat","چت سنجاق شد":"Chat pinned","سنجاق برداشته شد":"Unpinned","پاک کردن تاریخچه":"Clear history","پاک شد":"Cleared","پیش‌نویس":"Draft","پیام‌های این چت فقط برای تو پاک شود":"Clear this chat's messages for you only"
 };
 Object.assign(EN,{'استیکر':'Sticker','ارسال زمان‌بندی‌شده':'Scheduled message','خدمات':'Services','مدیریت کل':'Admin panel','دسترسی اعضا':'Member permissions','اعضا همدیگر را ببینند':'Members can see members','ارسال پیام متنی':'Text messages','ارسال ویس':'Voice messages','ارسال ویدیو':'Videos','پیام ویدیویی':'Video messages','همه ارسال‌ها':'All sending','بدون آیدی':'No ID'});
+Object.assign(EN,{'نقاشی':'Drawing','تاس':'Dice','شیر یا خط':'Coin flip','ارسال نقاشی':'Send drawing','پاک کردن همه':'Clear all'});
 const PUNL=/^[()«»:.,،؛؟?!…•—＋@"'\[\]-]+/,PUNT=/[()«»:.,،؛؟?!…•—"'\[\]-]+$/;
 function trText(s){
   if(LANG==='fa'||!s||!/[؀-ۿ]/.test(s))return s;
