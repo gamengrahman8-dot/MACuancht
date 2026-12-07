@@ -23,7 +23,10 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="theme-color" content="#000000">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"MACuan Cht","alternateName":["ماکوان چت","ماکوان","MACuan","macuancht"],"url":"https://gamengrahman8-dot.github.io/MACuan-cht/","applicationCategory":"CommunicationApplication","operatingSystem":"Any","inLanguage":["fa","en"],"description":"Iranian messenger with groups, channels, voice and video calls, stories and posts. پیام‌رسان ایرانی ماکوان چت.","sameAs":["https://www.instagram.com/macuancht"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://my-chat-app-398b3-default-rtdb.firebaseio.com" crossorigin>
+<link rel="preload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" as="script" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#1e2126;--panel:rgba(36,40,47,.94);--line:rgba(255,255,255,.09);--ink:#fff;--mute:#9aa4ad;--a:#16a34a;--b:#86efac;--me:linear-gradient(135deg,#2e6f49,#3f9d63);--r:18px;--fs:15px}
 *{box-sizing:border-box;margin:0;font-family:Vazirmatn,Tahoma,sans-serif}
@@ -392,12 +395,26 @@ body.light #login .lgc{background:rgba(255,255,255,.95);color:#111}body.light .s
 body.tg .fab{background:linear-gradient(135deg,#3b9bff,#1a6fe0)}
 body.tg #tabs .on{border-bottom-color:#3b9bff}
 @media(prefers-reduced-motion:reduce){.orbit,.lgw::before,#login .aur i{animation:none!important}}
+
+#splash{background:#0b1220;animation:spl .7s linear forwards;pointer-events:none}#splash .logo{animation:none}
+
+@keyframes spl{0%,75%{opacity:1;visibility:visible}99%{opacity:0;visibility:visible}100%{opacity:0;visibility:hidden}}
+#offline{position:fixed;inset:0;z-index:190;background:#0b1220;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
+#offline b{font-size:34px}#offline button{padding:12px 26px;border-radius:14px;background:linear-gradient(135deg,#3b9bff,#1a6fe0);color:#fff;font-weight:700}
+
+.spo{background:#7d8a99;color:transparent;border-radius:6px;padding:0 4px;cursor:pointer;user-select:none;transition:.25s}.spo.on{background:rgba(128,128,128,.2);color:inherit;user-select:text}
+pre.cb{position:relative;margin:6px 0;padding:10px 12px;padding-top:30px;border-radius:12px;background:rgba(0,0,0,.28);font:13px/1.5 monospace;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-all}
+.cbc{position:absolute;top:4px;right:6px;font-size:12px;padding:2px 10px;border-radius:8px;background:rgba(255,255,255,.15);color:inherit}
+.m.sel{outline:2px solid var(--b);outline-offset:2px}
+#selbar{position:fixed;left:0;right:0;bottom:0;z-index:80;display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--sheet,#17212b);border-top:1px solid var(--line)}
+#selbar b{flex:1;text-align:center}#selbar .btn{padding:10px 16px;width:auto}
 </style>
 </head>
 <body>
 
 <noscript><main style="padding:24px;color:#4ade80;background:#000"><h1>MACuan Cht | ماکوان چت</h1><p>ماکوان چت یک پیام‌رسان ایرانی سریع و زیبا با گروه، کانال، تماس صوتی و تصویری، استوری و پست است. برای استفاده، جاوااسکریپت را فعال کنید.</p><p>MACuan Cht is a fast Iranian (Persian) messenger with groups, channels, voice and video calls, stories and posts. Please enable JavaScript.</p></main></noscript>
 <div id="splash"><div class="logo">MACuan<small>CHT</small></div></div>
+<div id="offline" class="hide"><b>ماکوان چت</b><p>اتصال به سرور برقرار نشد.<br>اینترنت را بررسی کن و دوباره تلاش کن.</p><button onclick="location.reload()">تلاش دوباره</button></div>
 <div id="login" class="hide">
   <div class="aur"><i></i><i></i><i></i></div>
   <div class="orbit o1"><i></i></div><div class="orbit o2"><i></i></div><div class="orbit o3"><i></i></div>
@@ -498,9 +515,22 @@ body.tg #tabs .on{border-bottom-color:#3b9bff}
 <div id="modal"></div>
 
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getDatabase,ref,get,set as _set,update as _update,push as _push,remove as _remove,onValue,onChildAdded,onChildChanged,onChildRemoved,query,orderByKey,startAt,endAt,limitToLast,serverTimestamp,onDisconnect,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const SETS=[
+ ['https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js'],
+ ['https://cdn.jsdelivr.net/npm/firebase@10.12.2/app/+esm','https://cdn.jsdelivr.net/npm/firebase@10.12.2/auth/+esm','https://cdn.jsdelivr.net/npm/firebase@10.12.2/database/+esm']];
+const loadSet=u=>Promise.all(u.map(x=>import(x)));
+let FBM;
+try{
+  FBM=await new Promise((ok,no)=>{let n=0,done=0;const fail=()=>{if(++n===2)no(new Error('fb'))};
+    SETS.forEach((u,k)=>setTimeout(()=>{if(done)return;loadSet(u).then(r=>{if(!done){done=1;ok(r)}},fail)},k*2500));});
+}catch(e){
+  const o=document.getElementById('offline');if(o)o.classList.remove('hide');
+  throw e;
+}
+const [FA,FU,FD]=FBM;
+const {initializeApp}=FA;
+const {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signInAnonymously}=FU;
+const {getDatabase,ref,get,onValue,onChildAdded,onChildChanged,onChildRemoved,query,orderByKey,startAt,endAt,limitToLast,serverTimestamp,onDisconnect,runTransaction,set:_set,update:_update,push:_push,remove:_remove}=FD;
 
 let GUEST=false,_gt=0;
 const guestMsg=()=>{if(Date.now()-_gt>1500){_gt=Date.now();toast('برای انجام این کار باید ثبت‌نام کنید')}};
@@ -545,12 +575,16 @@ async function shrink(f,max,q){
 }
 const clean=s=>(s||'').toLowerCase().replace(/[^a-z0-9_]/g,'');
 const getUser=async id=>ucache[id]||(ucache[id]=(await get(ref(db,'users/'+id))).val()||{name:'کاربر'});
-const linkify=(d,t)=>t.split(/(https?:\/\/\S+)/).forEach(p=>{if(/^https?:\/\//.test(p)){const a=el('a','lk',p);a.href=p;a.target='_blank';a.rel='noopener';d.append(a)}else if(p)fmt(d,p)});
-const FMT=/(\*\*[^*\n]+\*\*|__[^_\n]+__|`[^`\n]+`|~~[^~\n]+~~)/;
+const linkify=(d,t)=>t.split(/(```[\s\S]+?```)/).forEach(blk=>{
+  if(/^```[\s\S]+```$/.test(blk)){const c=el('pre','cb'),k=el('button','cbc','کپی');c.textContent=blk.slice(3,-3).replace(/^\n/,'').trim();k.onpointerdown=e=>e.stopPropagation();k.onclick=e=>{e.stopPropagation();copyT(c.firstChild.textContent)};c.append(k);return d.append(c)}
+  blk.split(/(https?:\/\/\S+)/).forEach(p=>{if(/^https?:\/\//.test(p)){const a=el('a','lk',p);a.href=p;a.target='_blank';a.rel='noopener';d.append(a)}else if(p)fmt(d,p)})});
+const FMT=/(\|\|[^|\n]+\|\||\*\*[^*\n]+\*\*|__[^_\n]+__|`[^`\n]+`|~~[^~\n]+~~)/;
 const fmt=(d,t)=>t.split(FMT).forEach(p=>{if(!p)return;let n;
-  if(/^\*\*.+\*\*$/.test(p))n=el('b',null,p.slice(2,-2));else if(/^__.+__$/.test(p))n=el('i',null,p.slice(2,-2));
+  if(/^\|\|.+\|\|$/.test(p)){n=el('span','spo',p.slice(2,-2));n.onpointerdown=e=>e.stopPropagation();n.onclick=e=>{e.stopPropagation();n.classList.toggle('on')}}
+  else if(/^\*\*.+\*\*$/.test(p))n=el('b',null,p.slice(2,-2));else if(/^__.+__$/.test(p))n=el('i',null,p.slice(2,-2));
   else if(/^`.+`$/.test(p)){n=el('code',null,p.slice(1,-1));n.style.cssText='font-family:monospace;background:rgba(255,255,255,.14);padding:1px 6px;border-radius:6px'}
-  else if(/^~~.+~~$/.test(p))n=el('s',null,p.slice(2,-2));else{p.split(/(?<![\w.])(@[A-Za-z0-9_]{3,})/).forEach(q=>{if(!q)return;if(!/^@[A-Za-z0-9_]{3,}$/.test(q))return d.append(document.createTextNode(q));
+  else if(/^~~.+~~$/.test(p))n=el('s',null,p.slice(2,-2));else{p.split(/(?<![\w.])(@[A-Za-z0-9_]{3,}|#[\p{L}\p{N}_]{2,})/u).forEach(q=>{if(!q)return;if(q[0]==='#'){const h=el('button','men ut',q);h.onpointerdown=e=>e.stopPropagation();h.onclick=e=>{e.stopPropagation();$('cs').classList.remove('hide');$('csq').value=q;$('csq').dispatchEvent(new Event('input'))};return d.append(h)}
+    if(!/^@[A-Za-z0-9_]{3,}$/.test(q))return d.append(document.createTextNode(q));
     const a=el('button','men ut'+(me&&q.slice(1).toLowerCase()===me.username?' mine':''),q);a.onpointerdown=e=>e.stopPropagation();a.onclick=e=>{e.stopPropagation();openMention(q.slice(1))};d.append(a)});return}
   d.append(n)});
 function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.05;o.start();o.stop(c.currentTime+.12)}catch(e){}}
@@ -647,14 +681,14 @@ function accountsModal(){
   });
 }
 onAuthStateChanged(auth,async u=>{
-  if(!u){uid=null;$('login').classList.remove('hide');$('app').classList.add('hide');$('splash').classList.add('hide');return}
-  if(u.isAnonymous){GUEST=true;uid=u.uid;me={name:'مهمان',photo:'',bio:'',username:''};$('login').classList.add('hide');$('app').classList.remove('hide');$('splash').classList.add('hide');startGuest();return}
+  if(!u){uid=null;$('login').classList.remove('hide');$('app').classList.add('hide');return}
+  if(u.isAnonymous){GUEST=true;uid=u.uid;me={name:'مهمان',photo:'',bio:'',username:''};$('login').classList.add('hide');$('app').classList.remove('hide');startGuest();return}
   GUEST=false;
   uid=u.uid;
   try{if((await get(ref(db,'banned/'+uid))).val()){await signOut(auth);$('lerr').textContent='حساب شما توسط مدیریت مسدود شده است';return}}catch(e){}
   try{me=(await get(ref(db,'users/'+uid))).val();if(me)localStorage.setItem('mc_me_'+uid,JSON.stringify(me))}
-  catch(e){try{me=JSON.parse(localStorage.getItem('mc_me_'+uid)||'null')}catch(_){me=null}if(!me){$('splash').classList.add('hide');$('login').classList.remove('hide');$('lerr').textContent='اتصال برقرار نشد؛ صفحه را دوباره باز کن';return}}
-  $('login').classList.add('hide');$('app').classList.remove('hide');$('splash').classList.add('hide');
+  catch(e){try{me=JSON.parse(localStorage.getItem('mc_me_'+uid)||'null')}catch(_){me=null}if(!me){$('login').classList.remove('hide');$('lerr').textContent='اتصال برقرار نشد؛ صفحه را دوباره باز کن';return}}
+  $('login').classList.add('hide');$('app').classList.remove('hide');
   if(!me){me={name:u.displayName||'',photo:'',bio:'',username:'',email:u.email};profileModal(true)}
   else startApp();
 });
@@ -960,11 +994,12 @@ async function openChat(id,preset){
     if(type==='channel'&&m.uid!==uid&&isMember()&&!viewed.has(id+key)){viewed.add(id+key);set(ref(db,'messages/'+id+'/'+key+'/views/'+uid),1).catch(()=>{})}
     let tm,sx=0,sy=0,dx=0,sw=false,act=false;const stop=()=>{clearTimeout(tm);d.classList.remove('hold')};
     const fin=()=>{stop();if(act&&sw&&Math.abs(dx)>70&&canPostIn(curData)&&!isPin(id)){setReply(m,key);navigator.vibrate&&navigator.vibrate(15)}act=false;sw=false;d.classList.remove('sw');d.style.transform=''};
-    d.addEventListener('pointerdown',e=>{if(e.button>0)return;act=true;sx=e.clientX;sy=e.clientY;dx=0;sw=false;d.classList.add('hold');tm=setTimeout(()=>{act=false;d.classList.remove('hold');msgMenu(m,key,id)},1000)});
+    d.addEventListener('pointerdown',e=>{if(e.button>0)return;act=true;sx=e.clientX;sy=e.clientY;dx=0;sw=false;d.classList.add('hold');tm=setTimeout(()=>{act=false;d.classList.remove('hold');msgMenu(m,key,id)},550)});
     d.addEventListener('pointermove',e=>{if(!act)return;const x=e.clientX-sx,y=e.clientY-sy;if(!sw&&Math.abs(x)>14&&Math.abs(x)>Math.abs(y)*1.4){sw=true;stop();d.classList.add('sw')}if(sw){dx=x;d.style.transform='translateX('+Math.max(-90,Math.min(90,x))+'px)'}});
     ['pointerup','pointerleave','pointercancel'].forEach(ev=>d.addEventListener(ev,fin));
     d.addEventListener('dblclick',()=>{if(isMember()&&!isPin(id))react(id,key,'like')});
     d.addEventListener('contextmenu',e=>e.preventDefault());
+    MC[key]=m;
     return d;
   };
   const u1=onChildAdded(q,async s=>{
@@ -980,7 +1015,20 @@ async function openChat(id,preset){
   stopMsgs=()=>{u1();u2();u3()};stopX=()=>offs.forEach(f=>f());
 }
 /* منوی نگه‌داشتن ۲ ثانیه‌ای روی پیام */
+const MC={},SEL=new Set();let selOn=false;
+function selBar(){
+  let b=$('selbar');if(!b){b=el('div');b.id='selbar';document.body.append(b)}
+  b.classList.toggle('hide',!selOn);b.innerHTML='';if(!selOn)return;
+  const n=el('b',null,SEL.size.toLocaleString(LOC)+' انتخاب'),cp=el('button','btn g','کپی'),del=el('button','btn dg','حذف'),x=el('button','btn g','✕');
+  cp.onclick=()=>{copyT([...SEL].map(k=>MC[k]&&MC[k].text).filter(Boolean).join('\n'));selEnd()};
+  del.onclick=()=>{const ks=[...SEL].filter(k=>MC[k]&&(MC[k].uid===uid||staff(curData)));if(!ks.length)return toast('اجازهٔ حذف نداری');if(!confirm(ks.length+' پیام حذف شود؟'))return;ks.forEach(k=>remove(ref(db,'messages/'+cur+'/'+k)).catch(()=>{}));selEnd()};
+  x.onclick=selEnd;b.append(x,n,cp,del);
+}
+function selEnd(){selOn=false;SEL.clear();document.querySelectorAll('#msgs .m.sel').forEach(e=>e.classList.remove('sel'));selBar()}
+function selToggle(k){const e=$('msgs').querySelector('[data-k="'+k+'"]');if(SEL.has(k)){SEL.delete(k);e&&e.classList.remove('sel')}else{SEL.add(k);e&&e.classList.add('sel')}if(!SEL.size)return selEnd();selBar()}
+$('msgs').addEventListener('click',e=>{if(!selOn)return;const m=e.target.closest('.m[data-k]');if(!m)return;e.preventDefault();e.stopPropagation();selToggle(m.dataset.k)},true);
 function msgMenu(m,key,id){
+  if(selOn){selToggle(key);return}
   const d=curData,canPost=canPostIn(d),grp=d.type==='group'||d.type==='channel';
   modal((b,close)=>{
     b.append(el('h3',null,'پیام'));
@@ -993,6 +1041,7 @@ function msgMenu(m,key,id){
     if(isMember()&&!isPin(id)){const er=el('div','row2');['👍','❤','😂','😮','😢','🔥'].forEach(e=>{const x=el('button','btn g',e);x.style.fontSize='22px';x.onclick=()=>{close();react(id,key,e==='❤'?'like':e)};er.append(x)});b.append(er)}
     if(isMember()&&!isPin(id))add((m.re&&m.re[uid])?'برداشتن پسند':'پسندیدن',()=>react(id,key,'like'));
     if(canPost&&!isPin(id))add('پاسخ',()=>setReply(m,key));
+    add('انتخاب چند پیام',()=>{selOn=true;selToggle(key)});
     if(m.uid!==uid&&m.uid!=='bot'&&!isPin(id))add('پروفایل',async()=>userModal(m.uid,await getUser(m.uid)));
     if(m.uid===uid&&m.text)add('ویرایش',()=>editMsg(m,key,id));
     add('ارسال به چت دیگر',()=>forwardMsg(m));
@@ -1376,6 +1425,7 @@ function openDrawer(){
     add('📇  مخاطبین',contactsModal);
     add('🔖  پیام‌های ذخیره‌شده',openSaved);
     add('🧰  خدمات',servicesModal,true);
+    add('✅  خوانده‌شدن همه چت‌ها',()=>{const t=Date.now();Object.keys(chats).forEach(i=>{reads[i]=t;set(ref(db,'reads/'+uid+'/'+i),t).catch(()=>{})});renderList();toast('همه خوانده شد')});
     add('🙈  چت‌های مخفی',hiddenModal);
     add('🔔  فعال کردن اعلان',askNotify);
     add('📲  نصب برنامه',installApp,true);
@@ -2892,7 +2942,7 @@ const EN={
 "آخرین بازدید به‌تازگی":"Last seen recently","آخرین بازدید و آنلاین":"Last seen & online","آیدی حداقل ۳ حرف باشد":"ID must be at least 3 characters","اسپم یا تبلیغات مزاحم":"Spam or unwanted ads","توضیح بیشتر":"More details","کسی را مسدود نکرده‌ای":"You haven't blocked anyone","گزارش ارسال شد؛ ممنون":"Report sent; thank you","هنوز پوشه‌ای نساخته‌ای":"You haven't created any folders yet","پاسخ‌گوی خودکار ماکوان":"MACuan auto-responder","این شماره قبلاً ثبت شده":"This number is already registered","دلیل گزارش را انتخاب کن":"Select a reason for the report","عکس، ویدیو یا متن بنویس":"Add a photo, video or text","مالک نمی‌تواند خارج شود":"The owner cannot leave","پایان همه نشست‌های دیگر":"End all other sessions","یک گفت‌وگو را انتخاب کن":"Select a chat","این نام کاربری گرفته شده":"This username is taken","آیدی رسمی قابل تغییر نیست":"The official ID cannot be changed","از حساب خود خارج می‌شوید":"Log out of your account","این کاربر را مسدود کرده‌اید":"You have blocked this user","حجم عکس برای ذخیره زیاد است":"Photo is too large to save","ذخیره در پیام‌های ذخیره‌شده":"Save to saved messages","دسترسی به گزارش‌ها ممکن نیست":"Cannot access reports","دوستانت را به ماکوان دعوت کن":"Invite your friends to MACuan","همه نشست‌های دیگر پایان یافت":"All other sessions ended","سؤال و حداقل ۲ گزینه لازم است":"A question and at least 2 options are required","کاربری با این مشخصات پیدا نشد":"No user found with these details","چه کسی می‌تواند به من پیام دهد":"Who can message me","حداکثر حجم موسیقی ۳ مگابایت است":"Music files can be at most 3 MB","نام کاربری":"Username","حجم ویدیو بیشتر از ۴ مگابایت است":"Video is larger than 4 MB","حداکثر حجم فایل ۷۰۰ کیلوبایت است":"Files can be at most 700 KB","شما توسط این کاربر مسدود شده‌اید":"You have been blocked by this user","پیدا کردن دوستان از مخاطبین گوشی":"Find friends from phone contacts","عکس‌های پروفایل (برای انتخاب بزن":"Profile photos (tap to select","جست‌وجوی شماره، @آیدی، گروه یا کانال":"Search number, @ID, group or channel","گروه و کانال رسمی ماکوان قابل حذف نیست":"The official MACuan group and channel cannot be deleted","اتصال برقرار نشد؛ صفحه را دوباره باز کن":"Could not connect; reopen the page","این کاربر فقط از مخاطبینش پیام می‌پذیرد":"This user only accepts messages from contacts","فقط مدیران می‌توانند در کانال پیام بدهند":"Only admins can post in this channel","شماره موبایل معتبر نیست (مثل 09123456789":"Invalid mobile number (like 09123456789","نام کاربری حداقل ۳ حرف (a-z، عدد و _) باشد":"Username must be at least 3 characters (a-z, digits and _)","گروه رسمی ماکوان؛ اینجا با هم گفت‌وگو کنید":"Official MACuan group; chat together here","ویدیو قابل پخش نیست یا بیشتر از ۳۰ ثانیه است":"Video cannot be played or is longer than 30 seconds","با تغییر زبان، برنامه دوباره بارگذاری می‌شود":"The app reloads when you change the language","برای راهنمایی یا گزارش مشکل با ما در تماس باش":"Contact us for help or to report a problem","این مرورگر دسترسی به مخاطبین گوشی را پشتیبانی نمی‌کند":"This browser does not support access to phone contacts","مخاطبین من یعنی فقط کسانی که در فهرست مخاطبین تو هستند":"\"My contacts\" means only people in your contacts list","مخاطبی نیست":"No contacts","از «مخاطب جدید» یا «دعوت مخاطب» استفاده کن":"Use \"New contact\" or \"Invite contact\"","پیام‌رسان سریع و زیبا؛ با حساب گوگل وارد شو و گفت‌وگو را شروع کن":"A fast, beautiful messenger; sign in with your Google account and start chatting","عکس یا ویدیو (حداکثر ۲ دقیقه و ۶ مگابایت)؛ ۲۴ ساعت بعد حذف می‌شود":"Photo or video (max 30 seconds and 4 MB); deleted after 24 hours","چتی در این بخش نیست":"No chats in this section","با جست‌وجوی آیدی کسی را پیدا کن یا گروه بساز":"Find someone by searching their ID, or create a group","کاربر مسدودشده نمی‌تواند به تو پیام بدهد. تنظیمات حریم خصوصی در برنامه اعمال می‌شود":"A blocked user cannot message you. Privacy settings are enforced in the app","چت‌ها را در پوشه‌ها دسته‌بندی کن؛ پوشه‌ها کنار تب‌های بالای فهرست گفتگو نشان داده می‌شوند. (روی همین دستگاه ذخیره می‌شود":"Organize chats into folders; folders appear next to the tabs above the chat list. (Saved on this device",
 "ترک گروه":"Leave group","ترک کانال":"Leave channel","حذف گروه":"Delete group","حذف کانال":"Delete channel","ویرایش گروه":"Edit group","ویرایش کانال":"Edit channel","ثبت استوری گروه":"Post group story","ثبت استوری کانال":"Post channel story","پیوستن به گروه":"Join group","پیوستن به کانال":"Join channel","حذف از گروه":"Remove from group","حذف از کانال":"Remove from channel","نقش: عضو":"Role: member","نقش: مالک":"Role: owner","نقش: مدیر":"Role: admin","استوری گروه":"Group story","استوری کانال":"Channel story","ثبت استوری":"Post story","پیامی ارسال نشد":"Message not sent","مدیریت گروه":"Manage group","مهمان":"Guest","شما خودِ پشتیبان هستید":"You are the support account","قفل برنامه غیرفعال شود؟":"Disable app lock?","رمز ۴ رقمی جدید را وارد کن":"Enter a new 4-digit PIN","یک آدرس «+» از جیمیل خودت ساخته می‌شود (مثل name+macuan2@gmail.com) که به همان صندوق می‌رسد؛ با آن یک حساب جدا با رمز عبور ثبت‌نام می‌شود.":"A «+» address is made from your Gmail (like name+macuan2@gmail.com) that reaches the same inbox; you sign up a separate account with it using a password.","رمز عبور را وارد کن (یا با گوگل وارد شو)":"Enter your password (or sign in with Google)","ورود بدون حساب":"Continue as guest","حالت مهمان":"Guest mode","ورود / ثبت‌نام":"Sign in / Sign up","برای انجام این کار باید ثبت‌نام کنید":"You need to sign up to do this","ورود یا ثبت‌نام برای پیام دادن":"Sign in or sign up to send messages","ورود مهمان در Firebase فعال نیست":"Guest sign-in is not enabled in Firebase","برای شروع ضبط دکمه قرمز را بزن":"Tap the red button to start recording","در حال ضبط...":"Recording...","● ضبط":"● Record","■ ارسال":"■ Send","چرخش دوربین":"Flip camera","لغو":"Cancel","‹ برای لغو بکش":"‹ Slide to cancel","نگه دار برای ویس · دو بار لمس برای ویدیو":"Hold for voice · double-tap for video","پیام ویدیویی":"Video message","ارسال ویدیو":"Send video","ویدیو":"Video","پیام صوتی":"Voice message","مرورگر از ضبط ویدیو پشتیبانی نمی‌کند":"Your browser does not support video recording","دسترسی به دوربین داده نشد":"Camera access denied","ویدیو خیلی کوتاه است":"Video is too short","ویدیو خیلی طولانی است":"Video is too long","دوربین دیگر در دسترس نیست":"The other camera is not available","فقط فایل ویدیو انتخاب کن":"Choose a video file only","حداکثر حجم ویدیو ۵ مگابایت است":"Maximum video size is 5 MB","حداکثر مدت ویدیو ۱۰ دقیقه است":"Maximum video length is 10 minutes","ویدیو قابل پخش نیست":"Video cannot be played","در حال آپلود ویدیو...":"Uploading video...","در حال آپلود پست...":"Uploading post...","حجم ویدیو بیشتر از ۵ مگابایت است":"Video is larger than 5 MB","ویدیو قابل پخش نیست یا بیشتر از ۱۰ دقیقه است":"Video can't be played or is longer than 10 minutes","همه گفت‌وگوها":"All chats","خوانده‌نشده":"Unread","پیام شخصی":"Private","تلگرام":"Telegram","فقط مدیران کانال اعضا را می‌بینند":"Only channel admins can see members","عضو":"members","حساب‌ها":"Accounts","حساب فعلی":"Current account","حساب‌های ذخیره‌شده":"Saved accounts","افزودن حساب دوم با همین جیمیل":"Add a second account with the same Gmail","برای ساخت حساب دوم از این حساب خارج می‌شوی؛ ادامه؟":"You will be signed out to create a second account; continue?","به این حساب می‌روی؛ ادامه؟":"Switch to this account; continue?","برای حساب دوم با همان جیمیل، حساب فعلی باید Gmail باشد":"For a second account with the same Gmail, your current account must be Gmail","رمز عبور بساز و ثبت‌نام را بزن":"Create a password and tap Sign up","رمز عبور را وارد کن (یا با گوگل وارد شو)":"Enter your password (or sign in with Google)","قفل برنامه با رمز ۴ رقمی":"App lock (4-digit PIN)","رمز برنامه را وارد کن":"Enter app PIN","فعال":"On","غیرفعال":"Off","قفل فعال شد":"Lock enabled","قفل غیرفعال شد":"Lock disabled","رمز باید ۴ رقم باشد":"PIN must be 4 digits","پیام به پشتیبانی (@advon)":"Message support (@advon)","برای راهنمایی یا گزارش مشکل، با پشتیبانی ماکوان گفت‌وگو کن":"For help or to report a problem, chat with MACuan support","پشتیبان پیدا نشد":"Support not found","بی‌صدا کردن":"Mute","فعال کردن صدا":"Unmute","به ماکوان چت خوش آمدی":"Welcome to MACuan Cht","پیام‌رسان سریع، امن و زیبا":"Fast, secure and beautiful messenger","ماکوان چت":"MACuan Cht","یا با ایمیل وارد شو":"Or sign in with email","ایمیل":"Email","رمز عبور":"Password","ورود":"Sign in","ثبت‌نام":"Sign up","فراموشی رمز عبور":"Forgot password","ایمیل یا رمز عبور اشتباه است":"Wrong email or password","ایمیل معتبر نیست":"Invalid email","این ایمیل قبلاً ثبت شده است":"This email is already registered","رمز عبور حداقل ۶ کاراکتر باشد":"Password must be at least 6 characters","رمز عبور را وارد کن":"Enter your password","ورود با ایمیل در Firebase فعال نیست":"Email sign-in is not enabled in Firebase","تلاش بیش از حد؛ کمی بعد دوباره امتحان کن":"Too many attempts; try again later","اتصال برقرار نشد":"Could not connect","ورود انجام نشد":"Sign-in failed","ایمیل و رمز عبور را وارد کن":"Enter your email and password","ابتدا ایمیل را وارد کن":"Enter your email first","لینک بازیابی به ایمیل ارسال شد":"Recovery link sent to your email","حذف گفت‌وگو":"Delete chat","این گفت‌وگو از لیست تو حذف شود":"Remove this chat from your list","تلگرام":"Telegram","کانال تلگرام":"Telegram channel","ضبط پیام صوتی":"Record voice message","مرورگر از ضبط صدا پشتیبانی نمی‌کند":"Your browser does not support audio recording","دسترسی به میکروفون داده نشد":"Microphone access denied","در حال ضبط":"Recording","لغو":"Cancel","پیام صوتی خیلی طولانی است":"Voice message is too long","حالت آهسته":"Slow mode","ثانیه صبر کن":"seconds to wait","خاموش":"Off","ثانیه":"seconds","دقیقه":"min","ماکوان چت را در اینستاگرام دنبال کن":"Follow MACuan Chat on Instagram","تبلیغات":"Ad","بنر تبلیغاتی":"Advertising banner","عنوان":"Title","متن کوتاه":"Short text","ذخیره بنر":"Save banner","حذف بنر":"Remove banner","استوری در دسترس نیست":"Story unavailable","ماکو":"Maku","کانال رسمی ماکوان قابل حذف نیست":"The official MACuan channel cannot be deleted","متن استوری را بنویس":"Write your story text","متن استوری اینجا نمایش داده می‌شود":"Your story text appears here","عکس یا ویدیو":"Photo or video","حذف رسانه":"Remove media","ویدیو":"Video","دانلود شد":"Downloaded","دانلود نشد":"Download failed","دانلود":"Download","مشاهده پروفایل کامل":"View full profile","ارسال پیام به":"Send message to","پیام خصوصی به":"Private message to","چه خبر؟ چیزی بنویس":"What's new? Write something","دکمه‌ها و پوشه‌ها":"Buttons & folders","دکمه‌های بالای فهرست":"Buttons above the list","پنهان":"Hidden","نمایش":"Shown","پوشه‌ها":"Folders","کپی نام کاربری":"Copy username","اینستاگرام":"Instagram","اینستاگرام ماکوان":"MACuan Instagram","سبز":"Green","بی‌صدا":"Muted","سنجاق‌شده":"Pinned","مشکی":"Black","مکان":"Location","مکان فعلی":"Current location","مرورگر از مکان‌یابی پشتیبانی نمی‌کند":"Your browser does not support location","در حال یافتن مکان":"Finding your location","دسترسی به مکان داده نشد":"Location access denied","در حال برقراری تماس":"Connecting","میکروفون":"Microphone","پایان تماس":"End call","دوربین":"Camera","اتصال تماس برقرار نشد":"Could not connect the call","مرورگر از تماس پشتیبانی نمی‌کند":"Your browser does not support calls","دسترسی به میکروفون یا دوربین داده نشد":"Microphone or camera access denied","در حال تماس هستید":"You are already in a call","شروع تماس ممکن نشد":"Could not start the call","در حال زنگ خوردن":"Ringing","تماس رد شد":"Call declined","تماس پایان یافت":"Call ended","در حال اتصال":"Connecting","پاسخی داده نشد":"No answer","تماس تصویری ورودی":"Incoming video call","تماس صوتی ورودی":"Incoming voice call","رد":"Decline","درآمدزایی":"Monetization","عکس‌ها":"Photos","فایل‌ها":"Files","تماس صوتی":"Voice call","تماس تصویری":"Video call","درآمدزایی کانال":"Channel monetization","دنبال‌کننده":"Followers","کانال شما شرایط درآمدزایی را دارد":"Your channel is eligible for monetization","برای فعال‌سازی درآمدزایی حداقل ۱۰۰۰ دنبال‌کننده لازم است":"At least 1,000 followers are required to enable monetization","میانگین بازدید هر پست":"Average views per post","درآمد تخمینی":"Estimated earnings","درآمد بر پایهٔ نرخ آزمایشی ۰٫۵ دلار برای هر ۱۰۰۰ بازدید برآورد می‌شود؛ پرداخت واقعی نیاز به درگاه جداگانه دارد":"Earnings are estimated at a trial rate of $0.5 per 1,000 views; real payouts require a separate payment gateway","غیرفعال‌سازی درآمدزایی":"Disable monetization","فعال‌سازی درآمدزایی":"Enable monetization","درآمدزایی غیرفعال شد":"Monetization disabled","درآمدزایی فعال شد":"Monetization enabled","قفل: ۱۰۰۰ دنبال‌کننده لازم است":"Locked: 1,000 followers required","بازدید پست‌ها":"Post views","مدیریت کانال":"Manage channel","کاربران حذف‌شده":"Removed users","کاربر حذف‌شده‌ای نیست":"No removed users","بازگرداندن":"Restore","بازگردانده شد":"Restored","افزودن عضو":"Add member","عضو است":"Is a member","عضو اضافه شد":"Member added","شما از این گروه حذف شده‌اید":"You were removed from this group","شما از این کانال حذف شده‌اید":"You were removed from this channel","این کاربر حذف شده است":"This user was removed","جست‌وجو در مخاطبین، شماره یا @آیدی":"Search contacts, number or @ID","بستن گروه":"Close group","باز کردن گروه":"Open group","بسته":"closed","گروه بسته شد":"Group closed","گروه باز شد":"Group opened","گروه بسته است":"Group is closed","گروه بسته است؛ فقط مدیران می‌توانند پیام بدهند":"Group is closed; only admins can post","گروه بسته شد؛ فقط مدیران می‌توانند پیام بدهند":"Group closed; only admins can post","گروه باز شد؛ همه اعضا می‌توانند پیام بدهند":"Group opened; all members can post","بی‌صدا کردن":"Mute","فعال کردن صدا":"Unmute","بی‌صدا شد":"Muted","صدا فعال شد":"Unmuted","سنجاق چت":"Pin chat","برداشتن سنجاق چت":"Unpin chat","چت سنجاق شد":"Chat pinned","سنجاق برداشته شد":"Unpinned","پاک کردن تاریخچه":"Clear history","پاک شد":"Cleared","پیش‌نویس":"Draft","پیام‌های این چت فقط برای تو پاک شود":"Clear this chat's messages for you only"
 };
-Object.assign(EN,{'ادامه با حساب گوگل':'Continue with Google','به ماکوان خوش آمدی؛ در چند ثانیه وارد شو':'Welcome to MACuan; sign in in seconds','یا با ایمیل':'or with email','ساخت حساب':'Create account','نمایش رمز':'Show password','تایپ با صدا':'Voice typing','یادآور':'Reminder','تایمر':'Timer','انتخاب تصادفی':'Random picker','⏰ یادآور':'⏰ Reminder','⏱ تایمر':'⏱ Timer','🎯 انتخاب تصادفی':'🎯 Random picker','ثبت یادآور':'Set reminder','شروع':'Start','توقف':'Stop','انتخاب کن':'Pick','آبی':'Blue'});
+Object.assign(EN,{'انتخاب چند پیام':'Select messages','انتخاب':'selected','✅  خوانده‌شدن همه چت‌ها':'✅  Mark all as read','ادامه با حساب گوگل':'Continue with Google','به ماکوان خوش آمدی؛ در چند ثانیه وارد شو':'Welcome to MACuan; sign in in seconds','یا با ایمیل':'or with email','ساخت حساب':'Create account','نمایش رمز':'Show password','تایپ با صدا':'Voice typing','یادآور':'Reminder','تایمر':'Timer','انتخاب تصادفی':'Random picker','⏰ یادآور':'⏰ Reminder','⏱ تایمر':'⏱ Timer','🎯 انتخاب تصادفی':'🎯 Random picker','ثبت یادآور':'Set reminder','شروع':'Start','توقف':'Stop','انتخاب کن':'Pick','آبی':'Blue'});
 Object.assign(EN,{'استیکر':'Sticker','ارسال زمان‌بندی‌شده':'Scheduled message','خدمات':'Services','مدیریت کل':'Admin panel','دسترسی اعضا':'Member permissions','اعضا همدیگر را ببینند':'Members can see members','ارسال پیام متنی':'Text messages','ارسال ویس':'Voice messages','ارسال ویدیو':'Videos','پیام ویدیویی':'Video messages','همه ارسال‌ها':'All sending','بدون آیدی':'No ID'});
 Object.assign(EN,{'نقاشی':'Drawing','تاس':'Dice','شیر یا خط':'Coin flip','ارسال نقاشی':'Send drawing','پاک کردن همه':'Clear all'});
 const PUNL=/^[()«»:.,،؛؟?!…•—＋@"'\[\]-]+/,PUNT=/[()«»:.,،؛؟?!…•—"'\[\]-]+$/;
