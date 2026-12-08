@@ -482,6 +482,35 @@ body.eco-blur *{backdrop-filter:none!important;-webkit-backdrop-filter:none!impo
 .cbt.end svg{transform:rotate(135deg)}
 .cbi svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
+/* ---------- v11 ---------- */
+#menuBtn svg circle{fill:currentColor;stroke:none}
+.arc2{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer;width:100%;text-align:start}
+.arc2:hover{background:rgba(128,128,128,.12)}
+.arc2 .ai{width:46px;height:46px;border-radius:50%;background:#8e9aa7;display:grid;place-items:center;flex:none}
+.arc2 .ai svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.arc2 .at{flex:1;min-width:0}.arc2 .at b{display:block;font-size:15px;font-weight:600}
+.arc2 .at span{display:block;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arc2 em{font-style:normal;background:#8e9aa7;color:#fff;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:600}
+.m.up{padding:6px;min-width:150px}
+.upm{position:relative;width:min(240px,64vw);height:170px;border-radius:12px;background:#111 center/cover;display:grid;place-items:center;overflow:hidden}
+.upm::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.3)}
+.upm small{position:absolute;bottom:6px;inset-inline-start:8px;font-size:11px;background:rgba(0,0,0,.55);padding:1px 8px;border-radius:9px;color:#fff;z-index:1;direction:ltr}
+.upr{position:relative;width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;color:#fff;flex:none;z-index:1}
+.upr svg{position:absolute;inset:2px;width:44px;height:44px;transform:rotate(-90deg)}
+.upr circle{fill:none;stroke-width:3}.upr .t{stroke:rgba(255,255,255,.25)}
+.upr .p{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .15s}
+.upr b{font-size:16px;font-weight:600;position:relative}
+.upf{display:flex;gap:10px;align-items:center;padding:4px 8px}
+.upf .ut2{display:flex;flex-direction:column;font-size:13.5px;min-width:0;word-break:break-all}
+.upf .ut2 small{opacity:.7;font-size:11.5px;direction:ltr;text-align:start}
+.ig{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--panel);border:1px solid var(--line);flex:none}
+.ig .th2{width:48px;height:48px;border-radius:10px;background:#222 center/cover;flex:none;overflow:hidden}
+.ig .th2 video{width:100%;height:100%;object-fit:cover;display:block}
+.ig .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;font-size:13px}
+.ig .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}
+.ig .bar i{display:block;height:100%;width:3%;background:linear-gradient(90deg,#f09433,#dc2743,#bc1888);transition:width .15s}
+.st.up .ring{background:conic-gradient(var(--b) calc(var(--p,0)*1%),rgba(255,255,255,.2) 0)}
+
 </style>
 </head>
 <body>
@@ -527,7 +556,7 @@ window.addEventListener('offline',function(){window.__conn(true)});
     <div id="conn"><i></i><span>در حال اتصال...</span></div>
     <div id="sbar2"></div>
     <div class="top" id="topbar">
-      <input id="q" placeholder="جست‌وجو">
+      <input id="q" placeholder="جست‌وجو"><button class="ib" id="menuBtn" aria-label="منو"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></button>
     </div>
     <div id="tabs"></div>
     <div id="list"></div>
@@ -549,7 +578,6 @@ window.addEventListener('offline',function(){window.__conn(true)});
       <button data-v="posts"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 15l5-5 5 5 3-3 5 5"/><circle cx="9" cy="8" r="1.4"/></svg>پست‌ها</button>
       <button data-v="stories"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="3.5 3"/><circle cx="12" cy="12" r="4"/></svg>استوری</button>
       <button data-v="chats" class="on"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>گفت‌وگو</button>
-      <button data-v="menu" id="navMenu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>منو</button>
     </nav>
   </aside>
   <section id="main">
@@ -596,6 +624,7 @@ window.addEventListener('offline',function(){window.__conn(true)});
 <input type="file" id="fAv" accept="image/*" hidden>
 <input type="file" id="fMusic" accept="audio/*" hidden>
 <input type="file" id="fMedia" accept="image/*,video/*" hidden>
+<input type="file" id="fMediaM" accept="image/*,video/*" multiple hidden>
 <input type="file" id="fMulti" accept="image/*" multiple hidden>
 <div id="modal"></div>
 
@@ -949,11 +978,18 @@ function renderList(){
   const arr=withSaved(Object.entries(chats),p).filter(([id])=>(tab==='__arch'?LOCAL.arch[id]:!LOCAL.arch[id])).filter(([id,d])=>!tab||tab==='__arch'||(fo?fo.ids.includes(id):tab==='unread'?(d.lastTs>(reads[id]||0)&&d.lastBy!==uid):d.type===tab)).sort((a,b)=>(!!LOCAL.pinned[b[0]]-!!LOCAL.pinned[a[0]])||(b[1].lastTs||0)-(a[1].lastTs||0));
   const pa=arr.filter(([id])=>LOCAL.pinned[id]),ra=arr.filter(([id])=>!LOCAL.pinned[id]);
   const na=Object.keys(chats).filter(i=>LOCAL.arch[i]).length;
-  if(tab==='__arch'||(!tab&&na)){const x=el('button','archrow',tab==='__arch'?'→ بازگشت از آرشیو':'🗄️ آرشیو ('+na.toLocaleString(LOC)+')');x.onclick=()=>{tab=tab?'':'__arch';renderTabs();renderList()};L.append(x)}
-  pa.forEach(([id,d])=>L.append(rowFor(id,d,()=>openChat(id,isPin(id)?d:undefined),true)));
+  if(tab==='__arch'||(!tab&&na)){
+    const x=el('button','arc2'),ic=el('span','ai'),tt=el('div','at');
+    if(tab==='__arch'){ic.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';tt.append(el('b',null,'چت‌های بایگانی‌شده'),el('span',null,'برای بازگشت بزن'))}
+    else{ic.innerHTML='<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4"/></svg>';
+      const nm=Object.keys(chats).filter(i=>LOCAL.arch[i]).map(i=>chats[i].name).filter(Boolean).slice(0,4).join('، ');tt.append(el('b',null,'چت‌های بایگانی‌شده'),el('span',null,nm))}
+    x.append(ic,tt);if(tab!=='__arch')x.append(el('em',null,na.toLocaleString(LOC)));
+    x.onclick=()=>{tab=tab?'':'__arch';renderTabs();renderList()};L.append(x);
+  }
+  pa.forEach(([id,d])=>L.append(rowFor(id,d,()=>openChat(id,isPin(id)?(id===savedId()?pins().saved:d):undefined),true)));
   if(tab==='maku')L.append(rowFor(botId(),p.bot,()=>openChat(botId(),p.bot)));
   if(!arr.length&&tab!=='maku')L.append(el('div','empty','چتی در این بخش نیست.\nبا جست‌وجوی آیدی کسی را پیدا کن یا گروه بساز.'));
-  ra.forEach(([id,d])=>L.append(rowFor(id,d,()=>openChat(id,isPin(id)?d:undefined),true)));
+  ra.forEach(([id,d])=>L.append(rowFor(id,d,()=>openChat(id,isPin(id)?(id===savedId()?pins().saved:d):undefined),true)));
 }
 let FOLDERS=[];
 function loadFolders(){try{FOLDERS=JSON.parse(localStorage.getItem('mc_folders_'+uid)||'[]')}catch(e){FOLDERS=[]}renderTabs()}
@@ -1034,6 +1070,7 @@ function setSub(){
   const d=curData;if(!d)return;let t;
   if(typers)t='در حال تایپ...';
   else if(d.type==='dm')t=presHide?'آخرین بازدید به‌تازگی':pres===true?'آنلاین':(typeof pres==='number'?'آخرین بازدید: '+new Date(pres).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}):(d.handle?'@'+d.handle:''));
+  else if(d.type==='saved')t='مخصوص خودت';
   else t=d.sub||((isVer(cur)&&d.type==='channel'?'کانال رسمی • ':kind(d)+(d.closed?' (بسته)':'')+' • ')+Object.keys(d.members||{}).length+' عضو');
   $('chSub').textContent=t;
 }
@@ -1106,7 +1143,7 @@ async function openChat(id,preset){
   };
   const u1=onChildAdded(q,async s=>{
     if(cur!==id)return;const box=$('msgs'),nb=box.scrollHeight-box.scrollTop-box.clientHeight<120,m=s.val();if(m.ts<=(LOCAL.cleared[id]||0))return;const d=await build(m,s.key);
-    const day=new Date(m.ts).toDateString();if(day!==lastDay){lastDay=day;box.append(el('div','dv',dayLabel(m.ts)))}
+    const day=new Date(m.ts).toDateString();if(type!=='saved'&&day!==lastDay){lastDay=day;box.append(el('div','dv',dayLabel(m.ts)))}
     if(m.ts>openedAt){d.classList.add('pop');d.addEventListener('animationend',()=>d.classList.remove('pop'),{once:true});party(m.text)}
     box.append(d);if(nb||m.uid===uid)box.scrollTop=box.scrollHeight;
     if(type==='dm'&&m.uid!==uid&&!(m.seen&&m.seen[uid]))seenMark(id,s.key);
@@ -1228,6 +1265,41 @@ $('txt').oninput=()=>{
   if(tOn!==cur){stopTyping();tOn=cur;const r=ref(db,'typing/'+cur+'/'+uid);set(r,true);onDisconnect(r).remove()}
   clearTimeout(tt);tt=setTimeout(stopTyping,2500);
 };
+const DBURL='https://my-chat-app-398b3-default-rtdb.firebaseio.com';
+async function restWrite(method,path,data,onProg,ctl){
+  const tok=await auth.currentUser.getIdToken();
+  return new Promise((ok,no)=>{
+    const x=new XMLHttpRequest();
+    x.open(method,DBURL+'/'+path+'.json?auth='+encodeURIComponent(tok)+(method==='PATCH'?'&print=silent':''));
+    x.setRequestHeader('Content-Type','application/json');
+    x.upload.onprogress=e=>{if(e.lengthComputable&&onProg)onProg(e.loaded/e.total)};
+    x.onload=()=>{if(x.status>=200&&x.status<300){if(onProg)onProg(1);ok(x.responseText?JSON.parse(x.responseText):null)}else no(new Error('http'+x.status))};
+    x.onerror=()=>no(new Error('net'));x.onabort=()=>no(new Error('abort'));
+    if(ctl)ctl.abort=()=>x.abort();
+    x.send(JSON.stringify(data));
+  });
+}
+const humanSz=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+function pendBubble(m,total,ctl){
+  const box=$('msgs'),d=el('div','m me up'),C=2*Math.PI*18;
+  const ring=el('button','upr');ring.innerHTML='<svg viewBox="0 0 44 44"><circle class="t" cx="22" cy="22" r="18"/><circle class="p" cx="22" cy="22" r="18"/></svg><b>✕</b>';
+  const pc=ring.querySelector('.p');pc.style.strokeDasharray=C;pc.style.strokeDashoffset=C*.9;
+  ring.onclick=()=>{ctl.abort&&ctl.abort()};
+  const img=typeof m.img==='string'?m.img:(Array.isArray(m.imgs)&&typeof m.imgs[0]==='string'?m.imgs[0]:'');
+  const sz=el('small',null,humanSz(0)+' / '+humanSz(total));
+  if(img||m.video){const t=el('div','upm');if(img)t.style.backgroundImage='url('+img+')';t.append(ring,sz);d.append(t)}
+  else{const nm=(m.file&&m.file.name)||(m.audio&&m.audio.name)||'فایل',f=el('div','upf'),tx=el('div','ut2');tx.append(el('span',null,nm),sz);f.append(ring,tx);d.append(f)}
+  if(m.text)d.append(el('div',null,m.text));
+  box.append(d);box.scrollTop=box.scrollHeight;
+  return{setP(p){pc.style.strokeDashoffset=C*(1-Math.max(.06,p));sz.textContent=humanSz(total*p)+' / '+humanSz(total)},remove(){d.remove()}};
+}
+async function sendMsg(id,m){
+  const size=JSON.stringify(m).length;
+  if(GUEST||size<150000){await push(ref(db,'messages/'+id),m);return true}
+  const ctl={},pb=cur===id?pendBubble(m,size,ctl):null;
+  try{await restWrite('POST','messages/'+id,m,p=>pb&&pb.setP(p),ctl);if(pb)pb.remove();return true}
+  catch(e){if(pb)pb.remove();if(e.message==='abort')return false;throw e}
+}
 async function post(m){
   if(!cur||!isMember())return;
   const id=cur;
@@ -1239,7 +1311,7 @@ async function post(m){
   {const er=spamBlock(curData,id,[m.text,m.poll&&[m.poll.q,...m.poll.o].join(' ')].join(' '));if(er)return toast(er)}
   m.uid=uid;m.ts=Date.now();
   if(replyTo){m.reply=replyTo;replyTo=null;$('rp').classList.add('hide')}
-  await push(ref(db,'messages/'+id),m);stopTyping();
+  if(!(await sendMsg(id,m))){return}stopTyping();
   if(id===savedId())markSaved(previewOf(m),m.ts);
   if(!isPin(id))await update(ref(db,'chats/'+id),{lastTs:m.ts,lastBy:uid,lastText:m.text||(m.ttt?'بازی دوز':m.img||m.imgs?'عکس':m.poll?'نظرسنجی':m.video?(m.video.round?'پیام ویدیویی':'ویدیو'):m.audio?((m.audio.name||'').startsWith('Voice')?'پیام صوتی':'موسیقی'):m.loc?'مکان':'فایل')});
   if(curData&&curData.slow&&curData.type==='group'){LOCAL.slow[id]=Date.now();saveL('slow')}
@@ -1908,6 +1980,7 @@ function showView(v){
   if(v==='chats')renderList();
 }
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='menu'){e.stopPropagation();openDrawer();return}showView(b.dataset.v==='profile'?'settings':b.dataset.v)};
+$('menuBtn').onclick=e=>{e.stopPropagation();openDrawer()};
 
 /* ---------- contacts ---------- */
 let contacts={},storyData={},seenS={};const storyW={};
@@ -2092,7 +2165,9 @@ function buildStoryBar(B,compact){
     ring.append(a);x.append(ring,lb);
     if(ch)setAv(a,ch.photo,ch.name);else if(mine)setAv(a,(me||{}).photo,(me||{}).name);else getUser(id).then(u=>{setAv(a,u.photo,u.name);lb.textContent=u.name||''});
     if(canManageStory(id)){const p=el('div','plus','+');p.onclick=e=>{e.stopPropagation();addStoryModal(id)};x.append(p)}
-    x.onclick=()=>{if(has)openStory(id);else if(canManageStory(id))addStoryModal(id)};
+    const su=storyUp[id];
+    if(su){x.classList.add('up');ring.style.setProperty('--p',Math.round((su.i+su.p)/su.items.length*100));lb.textContent='در حال ارسال'+(su.items.length>1?' '+(su.i+1)+'/'+su.items.length:'')+'...'}
+    x.onclick=()=>{if(su){if(confirm('ارسال استوری لغو شود؟')){su.cancel=true;su.abort&&su.abort()}return}if(has)openStory(id);else if(canManageStory(id))addStoryModal(id)};
     return x;
   };
   sec('استوری من');B.append(item(uid));
@@ -2104,6 +2179,27 @@ function buildStoryBar(B,compact){
 }
 const SBG=[['#16a34a','#052e16'],['#7c3aed','#1d4ed8'],['#f43f5e','#f59e0b'],['#0ea5e9','#22d3ee'],['#be123c','#4c0519'],['#334155','#0f172a']];
 const storyBg=i=>{const c=SBG[i]||SBG[0];return 'linear-gradient(160deg,'+c[0]+','+c[1]+')'};
+const storyUp={};let _rt=0;
+const repaintUp=()=>{const n=Date.now();if(n-_rt<120)return;_rt=n;renderStories()};
+function queueStories(owner,items){
+  const c=storyUp[owner];
+  if(c){c.items.push(...items);return}
+  const st=storyUp[owner]={items:[...items],i:0,p:0};runStoryUp(owner,st);
+}
+async function runStoryUp(owner,st){
+  renderStories();
+  try{
+    while(st.i<st.items.length&&!st.cancel){
+      const it=st.items[st.i];st.p=0;renderStories();
+      const k=push(ref(db,'stories/'+owner)).key,o={ts:Date.now(),type:it.media?it.kind:'text'};if(it.tx)o.text=it.tx;if(!it.media)o.bg=it.bg;
+      const up={['stories/'+owner+'/'+k]:o};if(it.media)up['storyMedia/'+owner+'/'+k]=it.media;
+      if(it.media)await restWrite('PATCH','',up,p=>{st.p=p;repaintUp()},st);else await update(ref(db),up);
+      st.i++;
+    }
+    if(!st.cancel)toast(st.items.length>1?'استوری‌ها منتشر شد':'استوری منتشر شد');
+  }catch(e){if(e.message!=='abort')toast('انتشار نشد')}
+  delete storyUp[owner];renderStories();
+}
 function addStoryModal(owner){
   owner=owner||uid;
   modal((b,close)=>{
@@ -2115,40 +2211,42 @@ function addStoryModal(owner){
     const paint=()=>{
       pv.style.background=media?'#000':storyBg(bg);
       const v=t.value.trim();cap.textContent=v||(media?'':'متن استوری اینجا نمایش داده می‌شود');cap.style.opacity=v?1:.55;
-      sw.style.display=media?'none':'flex';rm.style.display=media?'':'none';
+      sw.style.display=media?'none':'flex';rm.style.display=media?'':'none';more.textContent=extra.length?('+'+extra.length+' استوری دیگر هم جداگانه ارسال می‌شود'):'';
     };
     const setMedia=(el2)=>{pv.querySelectorAll('video,img').forEach(n=>n.remove());if(el2)pv.prepend(el2)};
     const row=el('div','row2'),pk=el('button','btn');pk.innerHTML='<span class="pi" style="vertical-align:middle;margin-inline-end:6px;color:#fff">'+IC.img+'</span>';pk.append(document.createTextNode('عکس یا ویدیو'));
     const rm=el('button','btn g','حذف رسانه');rm.style.display='none';
-    pk.onclick=async()=>{
-      const f=await pick($('fMedia'));if(!f)return;
+    const extra=[],more=el('div','mut');
+    const loadF=async f=>{
       if(f.type.startsWith('video/')){
-        if(f.size>6*1024*1024)return toast('حجم ویدیو بیشتر از ۶ مگابایت است؛ اول فشرده‌اش کن');
+        if(f.size>6*1024*1024){toast('حجم ویدیو بیشتر از ۶ مگابایت است؛ اول فشرده‌اش کن');return null}
         const data=await readURL(f);
         const dur=await new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>r(v.duration);v.onerror=()=>r(0);v.src=data});
-        if(!dur||dur>121)return toast('ویدیو قابل پخش نیست یا بیشتر از ۲ دقیقه است');
-        media=data;kindM='video';const v=document.createElement('video');v.src=data;v.muted=true;v.autoplay=true;v.loop=true;v.playsInline=true;setMedia(v);
-      }else{
-        media=await shrink(f,900,.7);kindM='img';const im=new Image();im.src=media;setMedia(im);
+        if(!dur||dur>121){toast('ویدیو قابل پخش نیست یا بیشتر از ۲ دقیقه است');return null}
+        return{media:data,kind:'video'};
       }
-      paint();
+      return{media:await shrink(f,900,.7),kind:'img'};
     };
-    rm.onclick=()=>{media='';kindM='';setMedia(null);paint()};
+    pk.onclick=async()=>{
+      const fs=(await pickMany($('fMediaM'))).slice(0,10);if(!fs.length)return;
+      const got=[];for(const f of fs){try{const it=await loadF(f);if(it)got.push(it)}catch(e){}}
+      if(!got.length)return;
+      media=got[0].media;kindM=got[0].kind;
+      if(kindM==='video'){const v=document.createElement('video');v.src=media;v.muted=true;v.autoplay=true;v.loop=true;v.playsInline=true;setMedia(v)}else{const im=new Image();im.src=media;setMedia(im)}
+      extra.length=0;got.slice(1).forEach(g=>extra.push(g));paint();
+    };
+    rm.onclick=()=>{media='';kindM='';extra.length=0;setMedia(null);paint()};
     row.append(pk,rm);
     const sw=el('div');sw.style.cssText='display:flex;gap:10px;justify-content:center;flex-wrap:wrap';
     SBG.forEach((c,k)=>{const d=el('button','sw2'+(k===0?' on':''));d.style.background=storyBg(k);d.onclick=()=>{bg=k;sw.querySelectorAll('.sw2').forEach((n,j)=>n.classList.toggle('on',j===k));paint()};sw.append(d)});
     t.oninput=paint;
     const ok=el('button','btn','انتشار استوری');
-    ok.onclick=async()=>{
+    ok.onclick=()=>{
       const tx=t.value.trim();if(!media&&!tx)return toast('عکس، ویدیو یا متن بنویس');
-      ok.disabled=true;
-      try{
-        const k=push(ref(db,'stories/'+owner)).key,o={ts:Date.now(),type:media?kindM:'text'};if(tx)o.text=tx;if(!media)o.bg=bg;
-        const up={['stories/'+owner+'/'+k]:o};if(media)up['storyMedia/'+owner+'/'+k]=media;
-        await update(ref(db),up);close();toast('استوری منتشر شد');
-      }catch(e){ok.disabled=false;toast('انتشار نشد')}
+      const items=[{media,kind:kindM,tx,bg}];extra.forEach(e=>items.push({media:e.media,kind:e.kind,tx:'',bg:0}));
+      close();queueStories(owner,items);
     };
-    b.append(pv,row,sw,t,el('div','mut','عکس یا ویدیو (حداکثر ۲ دقیقه و ۶ مگابایت)؛ ۲۴ ساعت بعد حذف می‌شود'),ok);
+    b.append(pv,more,row,sw,t,el('div','mut','عکس یا ویدیو (حداکثر ۲ دقیقه و ۶ مگابایت)؛ می‌توانی تا ۱۰ مورد را با هم انتخاب کنی؛ ۲۴ ساعت بعد حذف می‌شود'),ok);
     closeBtn(b,close);paint();
   });
 }
@@ -2346,6 +2444,14 @@ async function commentsModal(id,p){
     row.append(i,ok);b.append(row);closeBtn(b,close);
   });
 }
+function igCard(media,isVid,label){
+  const e=el('div','ig'),th=el('div','th2');
+  if(media){if(isVid){const v=document.createElement('video');v.src=media;v.muted=true;v.playsInline=true;v.preload='metadata';th.append(v)}else th.style.backgroundImage='url('+media+')'}
+  const tx=el('div','tx'),lb=el('span',null,label),bar=el('div','bar'),fill=el('i');bar.append(fill);tx.append(lb,bar);
+  const x=el('button','ib','✕'),ctl={};x.onclick=()=>{ctl.abort&&ctl.abort()};
+  e.append(th,tx,x);
+  return{el:e,ctl,set(p){fill.style.width=Math.max(3,Math.round(p*100))+'%';lb.textContent=label+' '+Math.round(p*100)+'%'},done(){lb.textContent='پست منتشر شد';fill.style.width='100%';x.remove();setTimeout(()=>e.remove(),900)},fail(){e.remove()}};
+}
 function newPostModal(){
   modal((b,close)=>{
     const hd=el('div','hdr'),h=el('h3',null,'پست جدید'),x=el('button','ib','✕');h.style.flex='1';x.onclick=close;hd.append(h,x);b.append(hd);
@@ -2375,12 +2481,14 @@ function newPostModal(){
     ok.onclick=async()=>{
       const tx=t.value.trim();if(!tx&&!img)return toast('متن یا عکس بنویس');
       ok.disabled=true;
-      const ub=el('div','upl');ub.append(el('span',null,'در حال آپلود پست...'),el('i'));close();try{$('xview').prepend(ub)}catch(e){}
+      const id=push(ref(db,'posts')).key,up={['posts/'+id]:{uid,ts:Date.now(),text:tx,hasImg:!!img,...(isVid?{vid:true}:{})},['userPosts/'+uid+'/'+id]:true};
+      if(img)up['postMedia/'+id]=img;
+      close();
+      const card=igCard(img,isVid,'در حال ارسال پست...');try{$('xview').prepend(card.el)}catch(e){}
       try{
-        const id=push(ref(db,'posts')).key,up={['posts/'+id]:{uid,ts:Date.now(),text:tx,hasImg:!!img,...(isVid?{vid:true}:{})},['userPosts/'+uid+'/'+id]:true};
-        if(img)up['postMedia/'+id]=img;
-        await update(ref(db),up);ub.remove();toast('پست منتشر شد');loadFeed();
-      }catch(e){ub.remove();toast('انتشار نشد')}
+        if(img)await restWrite('PATCH','',up,card.set,card.ctl);else await update(ref(db),up);
+        card.done();toast('پست منتشر شد');loadFeed();
+      }catch(e){card.fail();if(e.message!=='abort')toast('انتشار نشد')}
     };
     b.append(ok);closeBtn(b,close);
   });
@@ -3142,6 +3250,7 @@ Object.assign(EN,{'نقاشی':'Drawing','تاس':'Dice','شیر یا خط':'Coi
 Object.assign(EN,{"منو": "Menu", "در حال اتصال": "Connecting", "استوری‌های من": "My stories", "ذخیره انرژی": "Power saving", "حالت ذخیره انرژی": "Power saving mode", "خاموش کردن انیمیشن‌ها": "Turn off animations", "خاموش کردن محو پس‌زمینه": "Turn off background blur", "خاموش کردن لرزش": "Turn off vibration", "جنسیت": "Gender", "مرد": "Male", "زن": "Female", "نمی‌گویم": "Prefer not to say", "تاریخ تولد": "Birth date", "تولد": "Born", "رد": "Decline", "استوری فعالی نداری": "You have no active stories", "استوری‌ها ۲۴ ساعت می‌مانند": "Stories last 24 hours", "تاریخ تولد معتبر نیست": "Invalid birth date", "چرخش دوربین ممکن نشد": "Could not flip the camera", "در حال برقراری تماس": "Connecting", "فعال": "On", "غیرفعال": "Off"});
 const XL={"ar": {"تنظیمات": "الإعدادات", "گفت‌وگو": "المحادثات", "پست‌ها": "المنشورات", "استوری": "القصص", "استوری‌ها": "القصص", "منو": "القائمة", "جست‌وجو": "بحث", "همه گفت‌وگوها": "كل المحادثات", "خوانده‌نشده": "غير المقروءة", "پیام شخصی": "رسائل خاصة", "گروه‌ها": "المجموعات", "کانال‌ها": "القنوات", "پیام‌های ذخیره‌شده": "الرسائل المحفوظة", "حریم خصوصی و امنیت": "الخصوصية والأمان", "تم و ظاهر": "المظهر", "پس‌زمینه چت": "خلفية المحادثة", "دکمه‌ها و پوشه‌ها": "الأزرار والمجلدات", "دستگاه‌ها": "الأجهزة", "زبان": "اللغة", "حساب‌ها": "الحسابات", "اعلان‌ها": "الإشعارات", "نصب برنامه": "تثبيت التطبيق", "پشتیبانی": "الدعم", "خروج از حساب": "تسجيل الخروج", "ذخیره": "حفظ", "بستن": "إغلاق", "ارسال": "إرسال", "حذف": "حذف", "ویرایش": "تعديل", "لغو": "إلغاء", "کپی": "نسخ", "اشتراک‌گذاری": "مشاركة", "نام": "الاسم", "نام کاربری": "اسم المستخدم", "بیوگرافی": "نبذة", "شماره موبایل": "رقم الجوال", "ورود": "دخول", "ثبت‌نام": "إنشاء حساب", "ایمیل": "البريد الإلكتروني", "رمز عبور": "كلمة المرور", "فراموشی رمز عبور": "نسيت كلمة المرور", "تبلیغات": "إعلان", "استوری من": "قصتي", "استوری‌های من": "قصصي", "ذخیره انرژی": "توفير الطاقة", "پایان تماس": "إنهاء المكالمة", "میکروفون": "الميكروفون", "دوربین": "الكاميرا", "چرخش دوربین": "قلب الكاميرا", "پاسخ": "رد", "رد": "رفض", "در حال اتصال": "جارٍ الاتصال", "جنسیت": "الجنس", "مرد": "ذكر", "زن": "أنثى", "نمی‌گویم": "أفضل ألا أقول", "تاریخ تولد": "تاريخ الميلاد", "تولد": "الميلاد", "گروه جدید": "مجموعة جديدة", "کانال جدید": "قناة جديدة", "مخاطب جدید": "جهة اتصال جديدة", "مخاطبین من": "جهات اتصالي", "دعوت مخاطب": "دعوة جهة اتصال", "ثبت استوری": "نشر قصة", "مخاطبین": "جهات الاتصال", "امروز": "اليوم", "دیروز": "أمس", "آنلاین": "متصل", "آخرین بازدید": "آخر ظهور", "تاریک": "داكن", "روشن": "فاتح", "خودکار": "تلقائي", "فعال": "مفعّل", "غیرفعال": "معطّل", "خاموش": "إيقاف", "حالت نمایش": "وضع العرض", "رنگ تم": "لون السمة", "مهمان": "ضيف", "ورود با گوگل": "الدخول عبر Google", "تماس": "مكالمة", "پیام": "رسالة", "یک گفت‌وگو را انتخاب کن": "اختر محادثة", "هنوز چتی ندارید": "لا توجد محادثات بعد", "به ماکوان چت خوش آمدی": "مرحبًا بك في ماكوان شات", "ذخیره شد": "تم الحفظ", "حذف شد": "تم الحذف", "کپی شد": "تم النسخ", "استوری جدید": "قصة جديدة", "انتشار استوری": "نشر القصة", "گالری": "المعرض", "فایل": "ملف", "مکان": "الموقع", "موسیقی": "موسيقى", "نظرسنجی": "استطلاع", "جست‌وجو در پیام‌ها": "بحث في الرسائل", "حالت مهمان": "وضع الضيف", "ورود / ثبت‌نام": "دخول / تسجيل", "گروه": "مجموعة", "کانال": "قناة", "حالت ذخیره انرژی": "وضع توفير الطاقة", "خاموش کردن انیمیشن‌ها": "إيقاف الحركات", "خاموش کردن محو پس‌زمینه": "إيقاف تمويه الخلفية", "خاموش کردن لرزش": "إيقاف الاهتزاز"}, "tr": {"تنظیمات": "Ayarlar", "گفت‌وگو": "Sohbetler", "پست‌ها": "Gönderiler", "استوری": "Hikaye", "استوری‌ها": "Hikayeler", "منو": "Menü", "جست‌وجو": "Ara", "همه گفت‌وگوها": "Tüm sohbetler", "خوانده‌نشده": "Okunmamış", "پیام شخصی": "Özel mesajlar", "گروه‌ها": "Gruplar", "کانال‌ها": "Kanallar", "پیام‌های ذخیره‌شده": "Kayıtlı mesajlar", "حریم خصوصی و امنیت": "Gizlilik ve güvenlik", "تم و ظاهر": "Tema ve görünüm", "پس‌زمینه چت": "Sohbet arka planı", "دکمه‌ها و پوشه‌ها": "Düğmeler ve klasörler", "دستگاه‌ها": "Cihazlar", "زبان": "Dil", "حساب‌ها": "Hesaplar", "اعلان‌ها": "Bildirimler", "نصب برنامه": "Uygulamayı yükle", "پشتیبانی": "Destek", "خروج از حساب": "Çıkış yap", "ذخیره": "Kaydet", "بستن": "Kapat", "ارسال": "Gönder", "حذف": "Sil", "ویرایش": "Düzenle", "لغو": "İptal", "کپی": "Kopyala", "اشتراک‌گذاری": "Paylaş", "نام": "Ad", "نام کاربری": "Kullanıcı adı", "بیوگرافی": "Biyografi", "شماره موبایل": "Telefon numarası", "ورود": "Giriş", "ثبت‌نام": "Kayıt ol", "ایمیل": "E-posta", "رمز عبور": "Şifre", "فراموشی رمز عبور": "Şifremi unuttum", "تبلیغات": "Reklam", "استوری من": "Hikayem", "استوری‌های من": "Hikayelerim", "ذخیره انرژی": "Güç tasarrufu", "پایان تماس": "Aramayı bitir", "میکروفون": "Mikrofon", "دوربین": "Kamera", "چرخش دوربین": "Kamerayı çevir", "پاسخ": "Yanıtla", "رد": "Reddet", "در حال اتصال": "Bağlanıyor", "جنسیت": "Cinsiyet", "مرد": "Erkek", "زن": "Kadın", "نمی‌گویم": "Belirtmek istemiyorum", "تاریخ تولد": "Doğum tarihi", "تولد": "Doğum", "گروه جدید": "Yeni grup", "کانال جدید": "Yeni kanal", "مخاطب جدید": "Yeni kişi", "مخاطبین من": "Kişilerim", "دعوت مخاطب": "Kişi davet et", "ثبت استوری": "Hikaye paylaş", "مخاطبین": "Kişiler", "امروز": "Bugün", "دیروز": "Dün", "آنلاین": "Çevrimiçi", "آخرین بازدید": "Son görülme", "تاریک": "Koyu", "روشن": "Açık", "خودکار": "Otomatik", "فعال": "Açık", "غیرفعال": "Kapalı", "خاموش": "Kapalı", "حالت نمایش": "Görünüm modu", "رنگ تم": "Tema rengi", "مهمان": "Misafir", "ورود با گوگل": "Google ile giriş", "تماس": "Arama", "پیام": "Mesaj", "یک گفت‌وگو را انتخاب کن": "Bir sohbet seç", "هنوز چتی ندارید": "Henüz sohbetin yok", "به ماکوان چت خوش آمدی": "MACuan Cht'e hoş geldin", "ذخیره شد": "Kaydedildi", "حذف شد": "Silindi", "کپی شد": "Kopyalandı", "استوری جدید": "Yeni hikaye", "انتشار استوری": "Hikayeyi paylaş", "گالری": "Galeri", "فایل": "Dosya", "مکان": "Konum", "موسیقی": "Müzik", "نظرسنجی": "Anket", "جست‌وجو در پیام‌ها": "Mesajlarda ara", "حالت مهمان": "Misafir modu", "ورود / ثبت‌نام": "Giriş / Kayıt", "گروه": "Grup", "کانال": "Kanal", "حالت ذخیره انرژی": "Güç tasarrufu modu", "خاموش کردن انیمیشن‌ها": "Animasyonları kapat", "خاموش کردن محو پس‌زمینه": "Arka plan bulanıklığını kapat", "خاموش کردن لرزش": "Titreşimi kapat"}, "ru": {"تنظیمات": "Настройки", "گفت‌وگو": "Чаты", "پست‌ها": "Посты", "استوری": "Истории", "استوری‌ها": "Истории", "منو": "Меню", "جست‌وجو": "Поиск", "همه گفت‌وگوها": "Все чаты", "خوانده‌نشده": "Непрочитанные", "پیام شخصی": "Личные", "گروه‌ها": "Группы", "کانال‌ها": "Каналы", "پیام‌های ذخیره‌شده": "Избранное", "حریم خصوصی و امنیت": "Конфиденциальность и безопасность", "تم و ظاهر": "Тема и оформление", "پس‌زمینه چت": "Фон чата", "دکمه‌ها و پوشه‌ها": "Кнопки и папки", "دستگاه‌ها": "Устройства", "زبان": "Язык", "حساب‌ها": "Аккаунты", "اعلان‌ها": "Уведомления", "نصب برنامه": "Установить приложение", "پشتیبانی": "Поддержка", "خروج از حساب": "Выйти", "ذخیره": "Сохранить", "بستن": "Закрыть", "ارسال": "Отправить", "حذف": "Удалить", "ویرایش": "Изменить", "لغو": "Отмена", "کپی": "Копировать", "اشتراک‌گذاری": "Поделиться", "نام": "Имя", "نام کاربری": "Имя пользователя", "بیوگرافی": "О себе", "شماره موبایل": "Номер телефона", "ورود": "Войти", "ثبت‌نام": "Регистрация", "ایمیل": "Эл. почта", "رمز عبور": "Пароль", "فراموشی رمز عبور": "Забыли пароль", "تبلیغات": "Реклама", "استوری من": "Моя история", "استوری‌های من": "Мои истории", "ذخیره انرژی": "Энергосбережение", "پایان تماس": "Завершить", "میکروفون": "Микрофон", "دوربین": "Камера", "چرخش دوربین": "Перевернуть", "پاسخ": "Ответить", "رد": "Отклонить", "در حال اتصال": "Подключение", "جنسیت": "Пол", "مرد": "Мужской", "زن": "Женский", "نمی‌گویم": "Не указывать", "تاریخ تولد": "Дата рождения", "تولد": "Рождение", "گروه جدید": "Новая группа", "کانال جدید": "Новый канал", "مخاطب جدید": "Новый контакт", "مخاطبین من": "Мои контакты", "دعوت مخاطب": "Пригласить контакт", "ثبت استوری": "Опубликовать историю", "مخاطبین": "Контакты", "امروز": "Сегодня", "دیروز": "Вчера", "آنلاین": "В сети", "آخرین بازدید": "Был(а) в сети", "تاریک": "Тёмная", "روشن": "Светлая", "خودکار": "Авто", "فعال": "Включено", "غیرفعال": "Выключено", "خاموش": "Выкл.", "حالت نمایش": "Режим отображения", "رنگ تم": "Цвет темы", "مهمان": "Гость", "ورود با گوگل": "Войти через Google", "تماس": "Звонок", "پیام": "Сообщение", "یک گفت‌وگو را انتخاب کن": "Выберите чат", "هنوز چتی ندارید": "Чатов пока нет", "به ماکوان چت خوش آمدی": "Добро пожаловать в MACuan Cht", "ذخیره شد": "Сохранено", "حذف شد": "Удалено", "کپی شد": "Скопировано", "استوری جدید": "Новая история", "انتشار استوری": "Опубликовать", "گالری": "Галерея", "فایل": "Файл", "مکان": "Место", "موسیقی": "Музыка", "نظرسنجی": "Опрос", "جست‌وجو در پیام‌ها": "Поиск по сообщениям", "حالت مهمان": "Гостевой режим", "ورود / ثبت‌نام": "Вход / Регистрация", "گروه": "Группа", "کانال": "Канал", "حالت ذخیره انرژی": "Режим энергосбережения", "خاموش کردن انیمیشن‌ها": "Отключить анимации", "خاموش کردن محو پس‌زمینه": "Отключить размытие фона", "خاموش کردن لرزش": "Отключить вибрацию"}, "es": {"تنظیمات": "Ajustes", "گفت‌وگو": "Chats", "پست‌ها": "Publicaciones", "استوری": "Historias", "استوری‌ها": "Historias", "منو": "Menú", "جست‌وجو": "Buscar", "همه گفت‌وگوها": "Todos los chats", "خوانده‌نشده": "No leídos", "پیام شخصی": "Mensajes directos", "گروه‌ها": "Grupos", "کانال‌ها": "Canales", "پیام‌های ذخیره‌شده": "Mensajes guardados", "حریم خصوصی و امنیت": "Privacidad y seguridad", "تم و ظاهر": "Tema y apariencia", "پس‌زمینه چت": "Fondo del chat", "دکمه‌ها و پوشه‌ها": "Botones y carpetas", "دستگاه‌ها": "Dispositivos", "زبان": "Idioma", "حساب‌ها": "Cuentas", "اعلان‌ها": "Notificaciones", "نصب برنامه": "Instalar la app", "پشتیبانی": "Soporte", "خروج از حساب": "Cerrar sesión", "ذخیره": "Guardar", "بستن": "Cerrar", "ارسال": "Enviar", "حذف": "Eliminar", "ویرایش": "Editar", "لغو": "Cancelar", "کپی": "Copiar", "اشتراک‌گذاری": "Compartir", "نام": "Nombre", "نام کاربری": "Nombre de usuario", "بیوگرافی": "Biografía", "شماره موبایل": "Número de móvil", "ورود": "Entrar", "ثبت‌نام": "Registrarse", "ایمیل": "Correo", "رمز عبور": "Contraseña", "فراموشی رمز عبور": "Olvidé mi contraseña", "تبلیغات": "Anuncio", "استوری من": "Mi historia", "استوری‌های من": "Mis historias", "ذخیره انرژی": "Ahorro de energía", "پایان تماس": "Finalizar", "میکروفون": "Micrófono", "دوربین": "Cámara", "چرخش دوربین": "Girar cámara", "پاسخ": "Responder", "رد": "Rechazar", "در حال اتصال": "Conectando", "جنسیت": "Género", "مرد": "Hombre", "زن": "Mujer", "نمی‌گویم": "Prefiero no decirlo", "تاریخ تولد": "Fecha de nacimiento", "تولد": "Nacimiento", "گروه جدید": "Nuevo grupo", "کانال جدید": "Nuevo canal", "مخاطب جدید": "Nuevo contacto", "مخاطبین من": "Mis contactos", "دعوت مخاطب": "Invitar contacto", "ثبت استوری": "Publicar historia", "مخاطبین": "Contactos", "امروز": "Hoy", "دیروز": "Ayer", "آنلاین": "En línea", "آخرین بازدید": "Última vez", "تاریک": "Oscuro", "روشن": "Claro", "خودکار": "Automático", "فعال": "Activado", "غیرفعال": "Desactivado", "خاموش": "Apagado", "حالت نمایش": "Modo de pantalla", "رنگ تم": "Color del tema", "مهمان": "Invitado", "ورود با گوگل": "Entrar con Google", "تماس": "Llamada", "پیام": "Mensaje", "یک گفت‌وگو را انتخاب کن": "Elige un chat", "هنوز چتی ندارید": "Aún no tienes chats", "به ماکوان چت خوش آمدی": "Bienvenido a MACuan Cht", "ذخیره شد": "Guardado", "حذف شد": "Eliminado", "کپی شد": "Copiado", "استوری جدید": "Nueva historia", "انتشار استوری": "Publicar historia", "گالری": "Galería", "فایل": "Archivo", "مکان": "Ubicación", "موسیقی": "Música", "نظرسنجی": "Encuesta", "جست‌وجو در پیام‌ها": "Buscar mensajes", "حالت مهمان": "Modo invitado", "ورود / ثبت‌نام": "Entrar / Registrarse", "گروه": "Grupo", "کانال": "Canal", "حالت ذخیره انرژی": "Modo de ahorro de energía", "خاموش کردن انیمیشن‌ها": "Desactivar animaciones", "خاموش کردن محو پس‌زمینه": "Desactivar desenfoque", "خاموش کردن لرزش": "Desactivar vibración"}, "fr": {"تنظیمات": "Paramètres", "گفت‌وگو": "Discussions", "پست‌ها": "Publications", "استوری": "Stories", "استوری‌ها": "Stories", "منو": "Menu", "جست‌وجو": "Rechercher", "همه گفت‌وگوها": "Toutes les discussions", "خوانده‌نشده": "Non lus", "پیام شخصی": "Messages privés", "گروه‌ها": "Groupes", "کانال‌ها": "Chaînes", "پیام‌های ذخیره‌شده": "Messages enregistrés", "حریم خصوصی و امنیت": "Confidentialité et sécurité", "تم و ظاهر": "Thème et apparence", "پس‌زمینه چت": "Fond de discussion", "دکمه‌ها و پوشه‌ها": "Boutons et dossiers", "دستگاه‌ها": "Appareils", "زبان": "Langue", "حساب‌ها": "Comptes", "اعلان‌ها": "Notifications", "نصب برنامه": "Installer l'application", "پشتیبانی": "Assistance", "خروج از حساب": "Se déconnecter", "ذخیره": "Enregistrer", "بستن": "Fermer", "ارسال": "Envoyer", "حذف": "Supprimer", "ویرایش": "Modifier", "لغو": "Annuler", "کپی": "Copier", "اشتراک‌گذاری": "Partager", "نام": "Nom", "نام کاربری": "Nom d'utilisateur", "بیوگرافی": "Bio", "شماره موبایل": "Numéro de mobile", "ورود": "Connexion", "ثبت‌نام": "S'inscrire", "ایمیل": "E-mail", "رمز عبور": "Mot de passe", "فراموشی رمز عبور": "Mot de passe oublié", "تبلیغات": "Pub", "استوری من": "Ma story", "استوری‌های من": "Mes stories", "ذخیره انرژی": "Économie d'énergie", "پایان تماس": "Raccrocher", "میکروفون": "Micro", "دوربین": "Caméra", "چرخش دوربین": "Retourner", "پاسخ": "Répondre", "رد": "Refuser", "در حال اتصال": "Connexion en cours", "جنسیت": "Genre", "مرد": "Homme", "زن": "Femme", "نمی‌گویم": "Je préfère ne pas dire", "تاریخ تولد": "Date de naissance", "تولد": "Naissance", "گروه جدید": "Nouveau groupe", "کانال جدید": "Nouvelle chaîne", "مخاطب جدید": "Nouveau contact", "مخاطبین من": "Mes contacts", "دعوت مخاطب": "Inviter un contact", "ثبت استوری": "Publier une story", "مخاطبین": "Contacts", "امروز": "Aujourd'hui", "دیروز": "Hier", "آنلاین": "En ligne", "آخرین بازدید": "Dernière connexion", "تاریک": "Sombre", "روشن": "Clair", "خودکار": "Automatique", "فعال": "Activé", "غیرفعال": "Désactivé", "خاموش": "Désactivé", "حالت نمایش": "Mode d'affichage", "رنگ تم": "Couleur du thème", "مهمان": "Invité", "ورود با گوگل": "Se connecter avec Google", "تماس": "Appel", "پیام": "Message", "یک گفت‌وگو را انتخاب کن": "Choisissez une discussion", "هنوز چتی ندارید": "Aucune discussion pour l'instant", "به ماکوان چت خوش آمدی": "Bienvenue sur MACuan Cht", "ذخیره شد": "Enregistré", "حذف شد": "Supprimé", "کپی شد": "Copié", "استوری جدید": "Nouvelle story", "انتشار استوری": "Publier la story", "گالری": "Galerie", "فایل": "Fichier", "مکان": "Position", "موسیقی": "Musique", "نظرسنجی": "Sondage", "جست‌وجو در پیام‌ها": "Rechercher des messages", "حالت مهمان": "Mode invité", "ورود / ثبت‌نام": "Connexion / Inscription", "گروه": "Groupe", "کانال": "Chaîne", "حالت ذخیره انرژی": "Mode économie d'énergie", "خاموش کردن انیمیشن‌ها": "Désactiver les animations", "خاموش کردن محو پس‌زمینه": "Désactiver le flou", "خاموش کردن لرزش": "Désactiver les vibrations"}, "de": {"تنظیمات": "Einstellungen", "گفت‌وگو": "Chats", "پست‌ها": "Beiträge", "استوری": "Storys", "استوری‌ها": "Storys", "منو": "Menü", "جست‌وجو": "Suchen", "همه گفت‌وگوها": "Alle Chats", "خوانده‌نشده": "Ungelesen", "پیام شخصی": "Direktnachrichten", "گروه‌ها": "Gruppen", "کانال‌ها": "Kanäle", "پیام‌های ذخیره‌شده": "Gespeicherte Nachrichten", "حریم خصوصی و امنیت": "Datenschutz und Sicherheit", "تم و ظاهر": "Design und Aussehen", "پس‌زمینه چت": "Chat-Hintergrund", "دکمه‌ها و پوشه‌ها": "Schaltflächen und Ordner", "دستگاه‌ها": "Geräte", "زبان": "Sprache", "حساب‌ها": "Konten", "اعلان‌ها": "Benachrichtigungen", "نصب برنامه": "App installieren", "پشتیبانی": "Support", "خروج از حساب": "Abmelden", "ذخیره": "Speichern", "بستن": "Schließen", "ارسال": "Senden", "حذف": "Löschen", "ویرایش": "Bearbeiten", "لغو": "Abbrechen", "کپی": "Kopieren", "اشتراک‌گذاری": "Teilen", "نام": "Name", "نام کاربری": "Benutzername", "بیوگرافی": "Bio", "شماره موبایل": "Handynummer", "ورود": "Anmelden", "ثبت‌نام": "Registrieren", "ایمیل": "E-Mail", "رمز عبور": "Passwort", "فراموشی رمز عبور": "Passwort vergessen", "تبلیغات": "Werbung", "استوری من": "Meine Story", "استوری‌های من": "Meine Storys", "ذخیره انرژی": "Energiesparen", "پایان تماس": "Beenden", "میکروفون": "Mikrofon", "دوربین": "Kamera", "چرخش دوربین": "Wechseln", "پاسخ": "Antworten", "رد": "Ablehnen", "در حال اتصال": "Verbindung wird hergestellt", "جنسیت": "Geschlecht", "مرد": "Männlich", "زن": "Weiblich", "نمی‌گویم": "Keine Angabe", "تاریخ تولد": "Geburtsdatum", "تولد": "Geburt", "گروه جدید": "Neue Gruppe", "کانال جدید": "Neuer Kanal", "مخاطب جدید": "Neuer Kontakt", "مخاطبین من": "Meine Kontakte", "دعوت مخاطب": "Kontakt einladen", "ثبت استوری": "Story posten", "مخاطبین": "Kontakte", "امروز": "Heute", "دیروز": "Gestern", "آنلاین": "Online", "آخرین بازدید": "Zuletzt online", "تاریک": "Dunkel", "روشن": "Hell", "خودکار": "Automatisch", "فعال": "An", "غیرفعال": "Aus", "خاموش": "Aus", "حالت نمایش": "Anzeigemodus", "رنگ تم": "Designfarbe", "مهمان": "Gast", "ورود با گوگل": "Mit Google anmelden", "تماس": "Anruf", "پیام": "Nachricht", "یک گفت‌وگو را انتخاب کن": "Wähle einen Chat", "هنوز چتی ندارید": "Noch keine Chats", "به ماکوان چت خوش آمدی": "Willkommen bei MACuan Cht", "ذخیره شد": "Gespeichert", "حذف شد": "Gelöscht", "کپی شد": "Kopiert", "استوری جدید": "Neue Story", "انتشار استوری": "Story veröffentlichen", "گالری": "Galerie", "فایل": "Datei", "مکان": "Standort", "موسیقی": "Musik", "نظرسنجی": "Umfrage", "جست‌وجو در پیام‌ها": "Nachrichten durchsuchen", "حالت مهمان": "Gastmodus", "ورود / ثبت‌نام": "Anmelden / Registrieren", "گروه": "Gruppe", "کانال": "Kanal", "حالت ذخیره انرژی": "Energiesparmodus", "خاموش کردن انیمیشن‌ها": "Animationen ausschalten", "خاموش کردن محو پس‌زمینه": "Unschärfe ausschalten", "خاموش کردن لرزش": "Vibration ausschalten"}};
 const DICT=LANG==='en'?EN:Object.assign({},EN,XL[LANG]||{});
+Object.assign(EN,{"چت‌های بایگانی‌شده": "Archived chats", "برای بازگشت بزن": "Tap to go back", "در حال ارسال": "Sending", "در حال ارسال پست": "Posting", "ارسال استوری لغو شود؟": "Cancel story upload?", "مخصوص خودت": "Just for you"});
 const PUNL=/^[()«»:.,،؛؟?!…•—＋@"'\[\]-]+/,PUNT=/[()«»:.,،؛؟?!…•—"'\[\]-]+$/;
 function trText(s){
   if(LANG==='fa'||!s||!/[؀-ۿ]/.test(s))return s;
