@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="fa" dir="rtl" translate="no" class="notranslate">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -21,6 +21,7 @@
 <meta name="twitter:description" content="Fast Persian messenger: groups, channels, voice and video calls.">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="google" content="notranslate">
 <meta name="theme-color" content="#000000">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"MACuan Cht","alternateName":["ماکوان چت","ماکوان","MACuan","macuancht"],"url":"https://gamengrahman8-dot.github.io/MACuan-cht/","applicationCategory":"CommunicationApplication","operatingSystem":"Any","inLanguage":["fa","en"],"description":"Iranian messenger with groups, channels, voice and video calls, stories and posts. پیام‌رسان ایرانی ماکوان چت.","sameAs":["https://www.instagram.com/macuancht"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
@@ -439,6 +440,9 @@ body.tg .row{margin:0;border-radius:0}
 body.tg #list .row{border-bottom:0}
 #bar #send svg,#bar #attBtn svg{width:24px;height:24px}
 #bar #send{border-radius:50%}
+.sic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;margin-inline-end:2px}.sic svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sview .card{border-radius:12px}body.tg #sview .row{background:transparent}body.tg #sview .row:active{background:rgba(128,128,128,.15)}
+#sview .row b{font-weight:500;font-size:16px}
 </style>
 </head>
 <body>
@@ -1484,7 +1488,7 @@ function openDrawer(){
     add2('<path d="M6 3h12v18l-6-4-6 4z"/>','پیام‌های ذخیره‌شده',()=>GUEST?guestMsg():openSaved());
     add2('<circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.700 1.700 0 0 0 .3 1.800l.1.1a2 2 0 1 1-2.800 2.800l-.1-.1a1.700 1.700 0 0 0-1.800-.3 1.700 1.700 0 0 0-1 1.500V21a2 2 0 1 1-4 0v-.1a1.700 1.700 0 0 0-1.100-1.500 1.700 1.700 0 0 0-1.800.3l-.1.1a2 2 0 1 1-2.800-2.800l.1-.1a1.700 1.700 0 0 0 .3-1.800 1.700 1.700 0 0 0-1.500-1H3a2 2 0 1 1 0-4h.1a1.700 1.700 0 0 0 1.500-1.100 1.700 1.700 0 0 0-.3-1.800l-.1-.1a2 2 0 1 1 2.800-2.800l.1.100a1.700 1.700 0 0 0 1.800.3H9a1.700 1.700 0 0 0 1-1.500V3a2 2 0 1 1 4 0v.1a1.700 1.700 0 0 0 1 1.500 1.700 1.700 0 0 0 1.800-.3l.1-.1a2 2 0 1 1 2.800 2.800l-.1.1a1.700 1.700 0 0 0-.3 1.800V9a1.700 1.700 0 0 0 1.500 1H21a2 2 0 1 1 0 4h-.1a1.700 1.700 0 0 0-1.500 1z"/>','تنظیمات',openSettings);
     if(isSuper())add2('<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/>','مدیریت کل',adminModal);
-    {const v=el('div','mut','نسخه ۸');v.style.cssText='padding:18px 20px;text-align:right;font-size:12px;margin-top:auto';p.append(v)}
+    {const v=el('div','mut','نسخه ۹');v.style.cssText='padding:18px 20px;text-align:right;font-size:12px;margin-top:auto';p.append(v)}
   };
   draw();w.append(p);document.body.append(w);
 }
@@ -2561,9 +2565,11 @@ const MODEN={dark:'تاریک',light:'روشن',auto:'خودکار'};
 const IGI='<svg viewBox="0 0 24 24"><defs><linearGradient id="igg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fdc830"/><stop offset=".5" stop-color="#f0377a"/><stop offset="1" stop-color="#7b3fe4"/></linearGradient></defs><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="url(#igg)" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="url(#igg)" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.2" fill="url(#igg)"/></svg>';
 const TGI='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#2aabee"/><path d="M5.5 11.8l11.6-4.5c.5-.2 1 .1.8.9l-2 9.3c-.1.6-.5.8-1 .5l-3-2.2-1.4 1.4c-.2.2-.3.3-.6.3l.2-3 5.5-5c.2-.2 0-.3-.4-.1l-6.8 4.3-2.9-.9c-.6-.2-.6-.6.1-.9z" fill="#fff"/></svg>';
 const icoRow=(r,svg)=>{const i=el('span','ico');i.innerHTML=svg;r.prepend(i);return r};
+const SICO={'پیام‌های ذخیره‌شده':['#3390ec','<path d="M6 3h12v18l-6-4-6 4z"/>'],'حریم خصوصی و امنیت':['#8e8e93','<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'],'تم و ظاهر':['#f5a623','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5"/>'],'پس‌زمینه چت':['#34c759','<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>'],'دکمه‌ها و پوشه‌ها':['#5ac8fa','<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'],'دستگاه‌ها':['#ff9500','<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>'],'زبان':['#af52de','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'],'حساب‌ها':['#007aff','<circle cx="9" cy="8" r="3.500"/><path d="M2 20a7 7 0 0 1 14 0M17 5a3.500 3.500 0 0 1 0 7M22 20a6 6 0 0 0-4-5.600"/>'],'اعلان‌ها':['#ff3b30','<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/>'],'نصب برنامه':['#30b0c7','<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'],'پشتیبانی':['#ff2d55','<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.400-1 .900-1 1.700M12 17h0"/>']};
 function sRow(title,val,onclick,danger){
   const r=el('button','row');r.style.cssText='width:100%;border-radius:14px;padding:13px 14px;text-align:start';
   const t=el('b',null,title);t.style.flex='1';if(danger)t.style.color='#ff7d9a';
+  const ic=SICO[title];if(ic){const w=el('span','sic');w.style.background=ic[0];w.innerHTML='<svg viewBox="0 0 24 24">'+ic[1]+'</svg>';r.append(w)}
   const v=el('em',null,val||'');v.style.cssText='font-style:normal;color:var(--mute);font-size:13px';
   r.append(t,v);if(!danger){const ch=el('span',null,LANG==='fa'?'‹':'›');ch.style.cssText='color:var(--mute);font-size:22px;line-height:1;width:auto';r.append(ch)}
   r.onclick=onclick;return r;
@@ -2608,9 +2614,8 @@ function buildSettings(b){
       dv,
       sRow('زبان',(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1],sGo('language')),
       sRow('حساب‌ها','',accountsModal),
-      sRow('فعال کردن اعلان','',askNotify),
+      sRow('اعلان‌ها','',askNotify),
       sRow('نصب برنامه','',installApp),
-      sRow('خدمات (تایمر، ...)','',servicesModal),
       sRow('پشتیبانی','',sGo('support'))
     ));
     if(advonUid===uid)b.append(group(sRow('بنر تبلیغاتی','',bannerModal),sRow('گزارش‌های رسیده','',reportsModal)));
