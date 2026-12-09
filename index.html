@@ -511,6 +511,14 @@ body.eco-blur *{backdrop-filter:none!important;-webkit-backdrop-filter:none!impo
 .ig .bar i{display:block;height:100%;width:3%;background:linear-gradient(90deg,#f09433,#dc2743,#bc1888);transition:width .15s}
 .st.up .ring{background:conic-gradient(var(--b) calc(var(--p,0)*1%),rgba(255,255,255,.2) 0)}
 
+/* ---------- heads-up notification ---------- */
+#hn{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-160%);width:min(440px,calc(100% - 16px));z-index:300;background:rgba(28,38,50,.97);color:#fff;border-radius:18px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .35s cubic-bezier(.2,.9,.3,1);cursor:pointer;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#hn.on{transform:translate(-50%,0)}
+#hn .av{width:42px;height:42px;flex:none;font-size:16px}
+#hn .tx{flex:1;min-width:0;text-align:start}
+#hn b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hn span{display:block;font-size:13px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 </style>
 </head>
 <body>
@@ -883,6 +891,7 @@ function startApp(){
   loadFolders();
   listenCalls();loadBanner();runSched();setInterval(runSched,15000);
   presence();
+  setTimeout(askNotifyBanner,5000);
   (async()=>{if(savedOn())return;try{const v=(await get(query(ref(db,'messages/'+savedId()),limitToLast(1)))).val();if(v){const m=Object.values(v)[0];markSaved(previewOf(m),m.ts)}}catch(e){}})();
   resolveAdvon();registerSession().catch(()=>{});
   (async()=>{await welcome();await ensureOfficial().catch(()=>{});await autoJoin().catch(()=>{});await deepLink().catch(()=>{})})();
@@ -895,7 +904,7 @@ function startApp(){
       const d=c.val();
       if(!d||!d.members||!d.members[uid]){delete chats[id];renderList();if(d&&id===cur){curData=d;head()}return}
       if(d.type==='dm'){const o=Object.keys(d.members).find(k=>k!==uid),ou=await getUser(o);d.name=ou.name;d.photo=(await allowed(ou,o,'photo'))?ou.photo:'';d.handle=ou.username;d.vid=o}
-      notify(id,chats[id],d);chats[id]=d;renderList();if(id===cur){curData=d;head()}
+      notify(id,chats[id],d);chats[id]=d;renderList();if(id===cur){curData=d;head()}if(pendingOpen===id){pendingOpen=null;openChat(id)}
     })});
     Object.keys(chats).forEach(id=>{if(!ids.includes(id))delete chats[id]});renderList();
   });
@@ -1816,15 +1825,47 @@ function unreadBadge(id,d){
   c.p.then(paint);return b;
 }
 const swReg='serviceWorker' in navigator?navigator.serviceWorker.register('/sw.js').catch(()=>null):Promise.resolve(null);
+var pendingOpen=new URLSearchParams(location.search).get('chat')||null;
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const id=e.data&&e.data.open;if(id){if(chats[id])openChat(id);else pendingOpen=id}});
+const NOTIF_OPTS={icon:'/icon-192.png',badge:'/icon-192.png',vibrate:[200,100,200],lang:'fa',dir:'rtl'};
+function notifState(){return !('Notification' in window)?'پشتیبانی نمی‌شود':Notification.permission==='granted'?'فعال':Notification.permission==='denied'?'مسدود':'غیرفعال'}
 async function askNotify(){
   if(!('Notification' in window))return toast('این مرورگر اعلان ندارد (در آیفون اول برنامه را نصب کن)');
+  if(Notification.permission==='denied')return toast('اعلان مسدود است؛ از تنظیمات مرورگر یا برنامه اجازه بده');
   toast(await Notification.requestPermission()==='granted'?'اعلان فعال شد':'اجازه اعلان داده نشد');
 }
+async function testNotify(){
+  if(!('Notification' in window)||Notification.permission!=='granted')return askNotify();
+  try{const r=await swReg;const o={...NOTIF_OPTS,body:'اعلان آزمایشی؛ پیام‌ها این‌طور بالای صفحه می‌آیند',tag:'test'};if(r)await r.showNotification('ماکوان چت',o);else new Notification('ماکوان چت',o)}catch(e){toast('انجام نشد')}
+}
+let hnT=null;
+function heads(id,title,body,d,act,ms){
+  let h=$('hn');if(!h){h=el('div');h.id='hn';document.body.append(h)}
+  h.innerHTML='';const av=el('div','av');setAv(av,d&&d.photo,title);
+  const tx=el('div','tx');tx.append(el('b','ut',title),el('span','ut',body));h.append(av,tx);
+  h.onclick=()=>{h.classList.remove('on');act()};
+  let y0=null;h.ontouchstart=e=>{y0=e.touches[0].clientY};h.ontouchend=e=>{if(y0!==null&&y0-e.changedTouches[0].clientY>20){h.classList.remove('on');e.preventDefault()}y0=null};
+  requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.add('on')));
+  clearTimeout(hnT);hnT=setTimeout(()=>h.classList.remove('on'),ms||4500);
+}
+function askNotifyBanner(){
+  if(!('Notification' in window)||Notification.permission!=='default'||localStorage.getItem('mc_nask'))return;
+  localStorage.setItem('mc_nask','1');
+  heads('','اعلان‌ها را فعال کن','برای دیدن پیام‌های جدید بالای صفحه، اینجا بزن',null,()=>askNotify(),9000);
+}
 async function notify(id,old,d){
-  if(!old||!(d.lastTs>old.lastTs)||d.lastBy===uid||!document.hidden||LOCAL.muted[id]||!('Notification' in window)||Notification.permission!=='granted')return;
+  if(!old||!(d.lastTs>old.lastTs)||d.lastBy===uid||LOCAL.muted[id])return;
   const secret=LOCAL.hid[id]||localStorage.getItem(PINK);
-  const title=secret?'ماکوان چت':(d.type==='dm'?old.name:d.name)||'ماکوان چت',o={body:secret?'پیام جدید':d.lastText||'پیام جدید',icon:'/icon-192.png',tag:id};
-  try{const r=await swReg;if(r)await r.showNotification(title,o);else new Notification(title,o)}catch(e){}
+  const title=secret?'ماکوان چت':((d.type==='dm'?old.name:d.name)||'ماکوان چت');
+  let text=(secret||S.nprev===false)?'پیام جدید':(d.lastText||'پیام جدید');
+  if(!secret&&S.nprev!==false&&d.type!=='dm'&&d.type!=='channel'&&d.lastBy){try{const u=await getUser(d.lastBy);if(u&&u.name)text=u.name+': '+text}catch(e){}}
+  if(document.hidden){
+    if(!('Notification' in window)||Notification.permission!=='granted')return;
+    const o={...NOTIF_OPTS,body:text,tag:id,renotify:true,timestamp:d.lastTs,data:{id}};
+    try{const r=await swReg;if(r)await r.showNotification(title,o);else new Notification(title,o)}catch(e){}
+  }else if(S.inapp!==false&&id!==cur){
+    heads(id,title,text,d,()=>openChat(id));if(S.snd)beep();
+  }
 }
 let installEv=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e});
@@ -2872,7 +2913,7 @@ function sRow(title,val,onclick,danger){
 const sGo=pg=>()=>{setPage=pg;buildSettings($('sview'))};
 function buildSettings(b){
   b.innerHTML='';const re=()=>buildSettings(b);
-  const TITLES={privacy:'حریم خصوصی و امنیت',appearance:'تم و ظاهر',background:'پس‌زمینه چت',support:'پشتیبانی',folders:'دکمه‌ها و پوشه‌ها',devices:'دستگاه‌ها',language:'زبان',power:'ذخیره انرژی'};
+  const TITLES={privacy:'حریم خصوصی و امنیت',appearance:'تم و ظاهر',background:'پس‌زمینه چت',support:'پشتیبانی',folders:'دکمه‌ها و پوشه‌ها',devices:'دستگاه‌ها',language:'زبان',power:'ذخیره انرژی',notif:'اعلان‌ها'};
   const hd=el('div','hdr');
   if(setPage){
     const bk=el('button','ib','➜');bk.onclick=()=>{setPage='';re()};
@@ -2914,13 +2955,23 @@ function buildSettings(b){
       dv,
       sRow('زبان',(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1],sGo('language')),
       sRow('حساب‌ها','',accountsModal),
-      sRow('اعلان‌ها','',askNotify),
+      sRow('اعلان‌ها',notifState(),sGo('notif')),
       sRow('نصب برنامه','',installApp),
       sRow('پشتیبانی','',sGo('support'))
     ));
     if(advonUid===uid)b.append(group(sRow('بنر تبلیغاتی','',bannerModal),sRow('گزارش‌های رسیده','',reportsModal)));
     const lo=sRow('خروج از حساب','',()=>{if(confirm('از حساب خود خارج می‌شوید؟'))forceLogout()},true);
     b.append(group(lo));
+    return;
+  }
+  if(setPage==='notif'){
+    b.append(group(
+      sRow('اعلان‌های سیستم',notifState(),async()=>{await askNotify();re()}),
+      sRow('اعلان بالای صفحه داخل برنامه',S.inapp!==false?'فعال':'غیرفعال',()=>{S.inapp=S.inapp===false;saveS();re()}),
+      sRow('نمایش متن پیام در اعلان',S.nprev!==false?'فعال':'غیرفعال',()=>{S.nprev=S.nprev===false;saveS();re()}),
+      sRow('صدای پیام',S.snd?'فعال':'غیرفعال',()=>{S.snd=!S.snd;saveS();re()}),
+      sRow('ارسال اعلان آزمایشی','',testNotify)));
+    b.append(el('div','mut','اگر اعلان مسدود است، از تنظیمات مرورگر یا برنامه اجازه‌ی اعلان را بده'));
     return;
   }
   if(setPage==='power'){
@@ -3322,6 +3373,7 @@ const XL={"ar": {"تنظیمات": "الإعدادات", "گفت‌وگو": "ا�
 const DICT=LANG==='en'?EN:Object.assign({},EN,XL[LANG]||{});
 Object.assign(EN,{"چت‌های بایگانی‌شده": "Archived chats", "برای بازگشت بزن": "Tap to go back", "در حال ارسال": "Sending", "در حال ارسال پست": "Posting", "ارسال استوری لغو شود؟": "Cancel story upload?", "مخصوص خودت": "Just for you"});
 Object.assign(EN,{"دانلود اپلیکیشن ماکوان": "Download the MACuan app", "نسخه‌ی اندروید؛ سریع‌تر و بدون مرورگر": "Android version, faster, no browser", "دانلود اپلیکیشن اندروید (APK)": "Download Android app (APK)", "دانلود شروع شد": "Download started", "نصب سریع (وب‌اپ)": "Quick install (web app)", "راهنمای افزودن به صفحه اصلی": "Add to home screen guide", "بعد از دانلود، فایل را باز کن و اجازه‌ی نصب از منابع ناشناس را بده": "After downloading, open the file and allow installing from unknown sources"});
+Object.assign(EN,{"اعلان‌های سیستم": "System notifications", "اعلان بالای صفحه داخل برنامه": "In-app banner notifications", "نمایش متن پیام در اعلان": "Show message preview", "ارسال اعلان آزمایشی": "Send test notification", "مسدود": "Blocked", "پشتیبانی نمی‌شود": "Not supported", "اعلان‌ها را فعال کن": "Turn on notifications", "برای دیدن پیام‌های جدید بالای صفحه، اینجا بزن": "Tap here to see new messages at the top of your screen", "اعلان فعال شد": "Notifications enabled", "اجازه اعلان داده نشد": "Permission denied", "پیام جدید": "New message"});
 const PUNL=/^[()«»:.,،؛؟?!…•—＋@"'\[\]-]+/,PUNT=/[()«»:.,،؛؟?!…•—"'\[\]-]+$/;
 function trText(s){
   if(LANG==='fa'||!s||!/[؀-ۿ]/.test(s))return s;
