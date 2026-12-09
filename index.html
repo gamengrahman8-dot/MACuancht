@@ -645,10 +645,13 @@ try{
 }
 const [FA,FU,FD]=FBM;
 const {initializeApp}=FA;
-const {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signInAnonymously}=FU;
+const {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signInAnonymously,signInWithCredential}=FU;
 const {getDatabase,ref,get,onValue,onChildAdded,onChildChanged,onChildRemoved,query,orderByKey,startAt,endAt,limitToLast,serverTimestamp,onDisconnect,runTransaction,set:_set,update:_update,push:_push,remove:_remove}=FD;
 
-let GUEST=false,_gt=0;
+let GUEST=false,_gt=0,HANDOFF=false;
+const IN_WV=(()=>{const u=navigator.userAgent;return /; wv\)|\bwv\b|FBAN|FBAV|Instagram|Line\/|MicroMessenger|Telegram/i.test(u)||(/iPhone|iPad|iPod/.test(u)&&!/Safari|CriOS|FxiOS/.test(u))||!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())||!!window.cordova})();
+const GSIGN=(()=>{const v=new URLSearchParams(location.search).get('gsign');return /^[0-9a-f]{32}$/.test(v||'')?v:''})();
+const HPAGE=!!GSIGN&&!IN_WV;
 const guestMsg=()=>{if(Date.now()-_gt>1500){_gt=Date.now();toast('برای انجام این کار باید ثبت‌نام کنید')}};
 const gw=f=>(...a)=>{if(GUEST){guestMsg();return Promise.reject(new Error('guest'))}return f(...a)};
 const set=gw(_set),update=gw(_update),remove=gw(_remove),push=(...a)=>{if(GUEST){guestMsg();throw new Error('guest')}return _push(...a)};
@@ -763,7 +766,61 @@ try{const _v=navigator.vibrate&&navigator.vibrate.bind(navigator);if(_v)navigato
 try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(S.mode==='auto')applyS()})}catch(e){}
 
 /* ---------- auth ---------- */
-$('gbtn').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$('lerr').textContent='ورود انجام نشد: '+e.code}};
+const gcode=()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,'0')).join('')};
+async function googleViaBrowser(){
+  const le=$('lerr');le.style.color='';le.textContent='';
+  const code=gcode(),link=SITE+'?gsign='+code;
+  HANDOFF=true;
+  try{if(!auth.currentUser)await signInAnonymously(auth)}catch(e){HANDOFF=false;le.textContent='اتصال برقرار نشد؛ دوباره تلاش کن';return}
+  let off=null,timer=null,done=false;
+  const stop=()=>{if(off){try{off()}catch(e){}off=null}clearTimeout(timer);HANDOFF=false};
+  const abort=msg=>{if(done)return;done=true;stop();$('modal').innerHTML='';signOut(auth).catch(()=>{});if(msg)le.textContent=msg};
+  modal((b,close)=>{
+    b.append(el('h3',null,'ورود با گوگل'),el('div','mut','گوگل ورود داخل اپلیکیشن را قبول نمی‌کند. لینک را در مرورگر باز کن، با گوگل وارد شو و بعد به همین برنامه برگرد؛ خودکار وارد می‌شوی.'));
+    const op=el('button','btn','باز کردن در مرورگر');op.onclick=()=>{try{window.open(link,'_blank')}catch(e){}};
+    const cp=el('button','btn g','کپی لینک');cp.onclick=()=>copyT(link);
+    const st=el('div','mut','منتظر تأیید در مرورگر...');
+    const cc=el('button','btn g','لغو');cc.onclick=()=>abort('');
+    b.append(op,cp,st,cc);
+    off=onValue(ref(db,'gauth/'+code),async s=>{
+      const v=s.val();if(!v||!v.id||done)return;done=true;stop();
+      try{
+        const cred=GoogleAuthProvider.credential(v.id);
+        remove(ref(db,'gauth/'+code)).catch(()=>{});
+        await signInWithCredential(auth,cred);$('modal').innerHTML='';
+      }catch(e){$('modal').innerHTML='';signOut(auth).catch(()=>{});le.textContent='ورود انجام نشد: '+(e.code||'')}
+    },()=>{st.textContent='اجازه‌ی خواندن در دیتابیس نیست؛ قوانین Firebase باید به‌روز شود'});
+  });
+  timer=setTimeout(()=>abort('زمان ورود تمام شد؛ دوباره تلاش کن'),300000);
+}
+$('gbtn').onclick=async()=>{
+  if(IN_WV)return googleViaBrowser();
+  try{await signInWithPopup(auth,new GoogleAuthProvider())}
+  catch(e){
+    if(['auth/operation-not-supported-in-this-environment','auth/popup-blocked','auth/web-storage-unsupported'].includes(e.code))return googleViaBrowser();
+    if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')return;
+    $('lerr').textContent='ورود انجام نشد: '+e.code;
+  }
+};
+if(IN_WV){const n=el('div','mut','در اپلیکیشن، ورود با گوگل در مرورگر باز می‌شود و بعد به برنامه برمی‌گردی');n.style.cssText='font-size:12px;margin-top:8px';$('gbtn').after(n)}
+if(HPAGE){
+  const w=el('div');w.id='gh';
+  w.style.cssText='position:fixed;inset:0;z-index:250;background:#0b1220;display:grid;place-items:center;padding:24px;text-align:center;color:#fff';
+  const c=el('div','card');c.style.cssText+=';max-width:380px;width:100%;padding:32px 24px;gap:14px';
+  const lg=el('div','logo');lg.innerHTML='MACuan<small>CHT</small>';
+  const t=el('div','mut','برای ادامه‌ی ورود در اپلیکیشن، با گوگل وارد شو'),bt=el('button','btn','ادامه با حساب گوگل'),er=el('div','err');
+  bt.onclick=async()=>{
+    bt.disabled=true;er.textContent='';
+    try{
+      const r=await signInWithPopup(auth,new GoogleAuthProvider()),cr=GoogleAuthProvider.credentialFromResult(r);
+      if(!cr||!cr.idToken)throw new Error('notoken');
+      await set(ref(db,'gauth/'+GSIGN),{id:cr.idToken,ts:Date.now()});
+      await signOut(auth).catch(()=>{});
+      t.textContent='✓ انجام شد. حالا به اپلیکیشن برگرد؛ خودکار وارد می‌شوی';bt.remove();
+    }catch(e){bt.disabled=false;er.textContent='ورود انجام نشد: '+(e.code||e.message)}
+  };
+  c.append(lg,t,bt,er);w.append(c);document.body.append(w);
+}
 const AERR={'auth/invalid-credential':'ایمیل یا رمز عبور اشتباه است','auth/wrong-password':'ایمیل یا رمز عبور اشتباه است','auth/user-not-found':'ایمیل یا رمز عبور اشتباه است','auth/invalid-email':'ایمیل معتبر نیست','auth/email-already-in-use':'این ایمیل قبلاً ثبت شده است','auth/weak-password':'رمز عبور حداقل ۶ کاراکتر باشد','auth/missing-password':'رمز عبور را وارد کن','auth/operation-not-allowed':'ورود با ایمیل در Firebase فعال نیست','auth/too-many-requests':'تلاش بیش از حد؛ کمی بعد دوباره امتحان کن','auth/network-request-failed':'اتصال برقرار نشد'};
 const authErr=e=>AERR[e.code]||('ورود انجام نشد: '+e.code);
 const emailAuth=async mode=>{
@@ -807,6 +864,8 @@ function accountsModal(){
   });
 }
 onAuthStateChanged(auth,async u=>{
+  if(HPAGE)return;
+  if(HANDOFF&&u&&u.isAnonymous)return;
   if(!u){uid=null;$('login').classList.remove('hide');$('app').classList.add('hide');return}
   if(u.isAnonymous){GUEST=true;uid=u.uid;me={name:'مهمان',photo:'',bio:'',username:''};$('login').classList.add('hide');$('app').classList.remove('hide');startGuest();return}
   GUEST=false;
@@ -844,15 +903,18 @@ function startApp(){
 function presence(){onValue(ref(db,'.info/connected'),s=>{if(!s.val())return;const p=ref(db,'presence/'+uid);onDisconnect(p).set(Date.now()).then(()=>set(p,true))})}
 /* عضویت خودکار در کانال و گروه رسمی «ماکوان» (مالک: @advon) */
 let ADS=null;
+const APK='/macuan.apk',isAndroid=/Android/i.test(navigator.userAgent);
+const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||document.referrer.startsWith('android-app://')||!!window.Capacitor;
+const dlApk=()=>{const l=document.createElement('a');l.href=APK;l.download='macuan.apk';document.body.append(l);l.click();l.remove()};
 async function loadBanner(){try{ADS=(await get(ref(db,'ads/banner'))).val()}catch(e){ADS=null}renderBanner()}
 function renderBanner(){
   const B=$('adb');if(!B)return;B.innerHTML='';
-  const a=ADS&&(ADS.t||ADS.img)?ADS:{t:'به ماکوان چت خوش آمدی',s:'پیام‌رسان سریع، امن و زیبا',url:''};
+  const a=ADS&&(ADS.t||ADS.img)?ADS:(isAndroid&&!isInstalled()?{t:'دانلود اپلیکیشن ماکوان',s:'نسخه‌ی اندروید؛ سریع‌تر و بدون مرورگر',url:APK,apk:1}:{t:'به ماکوان چت خوش آمدی',s:'پیام‌رسان سریع، امن و زیبا',url:''});
   const c=el('div','adc');
   if(a.img){const im=new Image();im.src=a.img;c.append(im)}
   const tx=el('div','adt');tx.append(el('b',null,a.t||''),el('span',null,a.s||''));
   c.append(tx,el('i','tag','تبلیغات'));
-  c.onclick=()=>{if(a.url)window.open(a.url,'_blank','noopener')};
+  c.onclick=()=>{if(a.apk)dlApk();else if(a.url)window.open(a.url,'_blank','noopener')};
   B.append(c);
 }
 function bannerModal(){
@@ -1767,8 +1829,16 @@ async function notify(id,old,d){
 let installEv=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e});
 async function installApp(){
-  if(installEv){installEv.prompt();installEv=null;return}
-  alert('برای نصب: در منوی مرورگر «Add to Home Screen / افزودن به صفحه اصلی» را بزن. در آیفون از دکمه اشتراک‌گذاری Safari.');
+  modal((b,close)=>{
+    b.append(el('h3',null,'نصب برنامه'));
+    if(isAndroid){
+      const a=el('button','btn','دانلود اپلیکیشن اندروید (APK)');a.onclick=()=>{dlApk();toast('دانلود شروع شد')};
+      b.append(a,el('div','mut','بعد از دانلود، فایل را باز کن و اجازه‌ی نصب از منابع ناشناس را بده'));
+    }
+    const w=el('button','btn g',installEv?'نصب سریع (وب‌اپ)':'راهنمای افزودن به صفحه اصلی');
+    w.onclick=()=>{if(installEv){installEv.prompt();installEv=null;close()}else alert('برای نصب: در منوی مرورگر «Add to Home Screen / افزودن به صفحه اصلی» را بزن. در آیفون از دکمه اشتراک‌گذاری Safari.')};
+    b.append(w);closeBtn(b,close);
+  });
 }
 function flag(k,id){if(LOCAL[k][id])delete LOCAL[k][id];else LOCAL[k][id]=1;saveL(k);renderList();toast('انجام شد')}
 async function hiddenPin(){
@@ -3251,6 +3321,7 @@ Object.assign(EN,{"منو": "Menu", "در حال اتصال": "Connecting", "ا�
 const XL={"ar": {"تنظیمات": "الإعدادات", "گفت‌وگو": "المحادثات", "پست‌ها": "المنشورات", "استوری": "القصص", "استوری‌ها": "القصص", "منو": "القائمة", "جست‌وجو": "بحث", "همه گفت‌وگوها": "كل المحادثات", "خوانده‌نشده": "غير المقروءة", "پیام شخصی": "رسائل خاصة", "گروه‌ها": "المجموعات", "کانال‌ها": "القنوات", "پیام‌های ذخیره‌شده": "الرسائل المحفوظة", "حریم خصوصی و امنیت": "الخصوصية والأمان", "تم و ظاهر": "المظهر", "پس‌زمینه چت": "خلفية المحادثة", "دکمه‌ها و پوشه‌ها": "الأزرار والمجلدات", "دستگاه‌ها": "الأجهزة", "زبان": "اللغة", "حساب‌ها": "الحسابات", "اعلان‌ها": "الإشعارات", "نصب برنامه": "تثبيت التطبيق", "پشتیبانی": "الدعم", "خروج از حساب": "تسجيل الخروج", "ذخیره": "حفظ", "بستن": "إغلاق", "ارسال": "إرسال", "حذف": "حذف", "ویرایش": "تعديل", "لغو": "إلغاء", "کپی": "نسخ", "اشتراک‌گذاری": "مشاركة", "نام": "الاسم", "نام کاربری": "اسم المستخدم", "بیوگرافی": "نبذة", "شماره موبایل": "رقم الجوال", "ورود": "دخول", "ثبت‌نام": "إنشاء حساب", "ایمیل": "البريد الإلكتروني", "رمز عبور": "كلمة المرور", "فراموشی رمز عبور": "نسيت كلمة المرور", "تبلیغات": "إعلان", "استوری من": "قصتي", "استوری‌های من": "قصصي", "ذخیره انرژی": "توفير الطاقة", "پایان تماس": "إنهاء المكالمة", "میکروفون": "الميكروفون", "دوربین": "الكاميرا", "چرخش دوربین": "قلب الكاميرا", "پاسخ": "رد", "رد": "رفض", "در حال اتصال": "جارٍ الاتصال", "جنسیت": "الجنس", "مرد": "ذكر", "زن": "أنثى", "نمی‌گویم": "أفضل ألا أقول", "تاریخ تولد": "تاريخ الميلاد", "تولد": "الميلاد", "گروه جدید": "مجموعة جديدة", "کانال جدید": "قناة جديدة", "مخاطب جدید": "جهة اتصال جديدة", "مخاطبین من": "جهات اتصالي", "دعوت مخاطب": "دعوة جهة اتصال", "ثبت استوری": "نشر قصة", "مخاطبین": "جهات الاتصال", "امروز": "اليوم", "دیروز": "أمس", "آنلاین": "متصل", "آخرین بازدید": "آخر ظهور", "تاریک": "داكن", "روشن": "فاتح", "خودکار": "تلقائي", "فعال": "مفعّل", "غیرفعال": "معطّل", "خاموش": "إيقاف", "حالت نمایش": "وضع العرض", "رنگ تم": "لون السمة", "مهمان": "ضيف", "ورود با گوگل": "الدخول عبر Google", "تماس": "مكالمة", "پیام": "رسالة", "یک گفت‌وگو را انتخاب کن": "اختر محادثة", "هنوز چتی ندارید": "لا توجد محادثات بعد", "به ماکوان چت خوش آمدی": "مرحبًا بك في ماكوان شات", "ذخیره شد": "تم الحفظ", "حذف شد": "تم الحذف", "کپی شد": "تم النسخ", "استوری جدید": "قصة جديدة", "انتشار استوری": "نشر القصة", "گالری": "المعرض", "فایل": "ملف", "مکان": "الموقع", "موسیقی": "موسيقى", "نظرسنجی": "استطلاع", "جست‌وجو در پیام‌ها": "بحث في الرسائل", "حالت مهمان": "وضع الضيف", "ورود / ثبت‌نام": "دخول / تسجيل", "گروه": "مجموعة", "کانال": "قناة", "حالت ذخیره انرژی": "وضع توفير الطاقة", "خاموش کردن انیمیشن‌ها": "إيقاف الحركات", "خاموش کردن محو پس‌زمینه": "إيقاف تمويه الخلفية", "خاموش کردن لرزش": "إيقاف الاهتزاز"}, "tr": {"تنظیمات": "Ayarlar", "گفت‌وگو": "Sohbetler", "پست‌ها": "Gönderiler", "استوری": "Hikaye", "استوری‌ها": "Hikayeler", "منو": "Menü", "جست‌وجو": "Ara", "همه گفت‌وگوها": "Tüm sohbetler", "خوانده‌نشده": "Okunmamış", "پیام شخصی": "Özel mesajlar", "گروه‌ها": "Gruplar", "کانال‌ها": "Kanallar", "پیام‌های ذخیره‌شده": "Kayıtlı mesajlar", "حریم خصوصی و امنیت": "Gizlilik ve güvenlik", "تم و ظاهر": "Tema ve görünüm", "پس‌زمینه چت": "Sohbet arka planı", "دکمه‌ها و پوشه‌ها": "Düğmeler ve klasörler", "دستگاه‌ها": "Cihazlar", "زبان": "Dil", "حساب‌ها": "Hesaplar", "اعلان‌ها": "Bildirimler", "نصب برنامه": "Uygulamayı yükle", "پشتیبانی": "Destek", "خروج از حساب": "Çıkış yap", "ذخیره": "Kaydet", "بستن": "Kapat", "ارسال": "Gönder", "حذف": "Sil", "ویرایش": "Düzenle", "لغو": "İptal", "کپی": "Kopyala", "اشتراک‌گذاری": "Paylaş", "نام": "Ad", "نام کاربری": "Kullanıcı adı", "بیوگرافی": "Biyografi", "شماره موبایل": "Telefon numarası", "ورود": "Giriş", "ثبت‌نام": "Kayıt ol", "ایمیل": "E-posta", "رمز عبور": "Şifre", "فراموشی رمز عبور": "Şifremi unuttum", "تبلیغات": "Reklam", "استوری من": "Hikayem", "استوری‌های من": "Hikayelerim", "ذخیره انرژی": "Güç tasarrufu", "پایان تماس": "Aramayı bitir", "میکروفون": "Mikrofon", "دوربین": "Kamera", "چرخش دوربین": "Kamerayı çevir", "پاسخ": "Yanıtla", "رد": "Reddet", "در حال اتصال": "Bağlanıyor", "جنسیت": "Cinsiyet", "مرد": "Erkek", "زن": "Kadın", "نمی‌گویم": "Belirtmek istemiyorum", "تاریخ تولد": "Doğum tarihi", "تولد": "Doğum", "گروه جدید": "Yeni grup", "کانال جدید": "Yeni kanal", "مخاطب جدید": "Yeni kişi", "مخاطبین من": "Kişilerim", "دعوت مخاطب": "Kişi davet et", "ثبت استوری": "Hikaye paylaş", "مخاطبین": "Kişiler", "امروز": "Bugün", "دیروز": "Dün", "آنلاین": "Çevrimiçi", "آخرین بازدید": "Son görülme", "تاریک": "Koyu", "روشن": "Açık", "خودکار": "Otomatik", "فعال": "Açık", "غیرفعال": "Kapalı", "خاموش": "Kapalı", "حالت نمایش": "Görünüm modu", "رنگ تم": "Tema rengi", "مهمان": "Misafir", "ورود با گوگل": "Google ile giriş", "تماس": "Arama", "پیام": "Mesaj", "یک گفت‌وگو را انتخاب کن": "Bir sohbet seç", "هنوز چتی ندارید": "Henüz sohbetin yok", "به ماکوان چت خوش آمدی": "MACuan Cht'e hoş geldin", "ذخیره شد": "Kaydedildi", "حذف شد": "Silindi", "کپی شد": "Kopyalandı", "استوری جدید": "Yeni hikaye", "انتشار استوری": "Hikayeyi paylaş", "گالری": "Galeri", "فایل": "Dosya", "مکان": "Konum", "موسیقی": "Müzik", "نظرسنجی": "Anket", "جست‌وجو در پیام‌ها": "Mesajlarda ara", "حالت مهمان": "Misafir modu", "ورود / ثبت‌نام": "Giriş / Kayıt", "گروه": "Grup", "کانال": "Kanal", "حالت ذخیره انرژی": "Güç tasarrufu modu", "خاموش کردن انیمیشن‌ها": "Animasyonları kapat", "خاموش کردن محو پس‌زمینه": "Arka plan bulanıklığını kapat", "خاموش کردن لرزش": "Titreşimi kapat"}, "ru": {"تنظیمات": "Настройки", "گفت‌وگو": "Чаты", "پست‌ها": "Посты", "استوری": "Истории", "استوری‌ها": "Истории", "منو": "Меню", "جست‌وجو": "Поиск", "همه گفت‌وگوها": "Все чаты", "خوانده‌نشده": "Непрочитанные", "پیام شخصی": "Личные", "گروه‌ها": "Группы", "کانال‌ها": "Каналы", "پیام‌های ذخیره‌شده": "Избранное", "حریم خصوصی و امنیت": "Конфиденциальность и безопасность", "تم و ظاهر": "Тема и оформление", "پس‌زمینه چت": "Фон чата", "دکمه‌ها و پوشه‌ها": "Кнопки и папки", "دستگاه‌ها": "Устройства", "زبان": "Язык", "حساب‌ها": "Аккаунты", "اعلان‌ها": "Уведомления", "نصب برنامه": "Установить приложение", "پشتیبانی": "Поддержка", "خروج از حساب": "Выйти", "ذخیره": "Сохранить", "بستن": "Закрыть", "ارسال": "Отправить", "حذف": "Удалить", "ویرایش": "Изменить", "لغو": "Отмена", "کپی": "Копировать", "اشتراک‌گذاری": "Поделиться", "نام": "Имя", "نام کاربری": "Имя пользователя", "بیوگرافی": "О себе", "شماره موبایل": "Номер телефона", "ورود": "Войти", "ثبت‌نام": "Регистрация", "ایمیل": "Эл. почта", "رمز عبور": "Пароль", "فراموشی رمز عبور": "Забыли пароль", "تبلیغات": "Реклама", "استوری من": "Моя история", "استوری‌های من": "Мои истории", "ذخیره انرژی": "Энергосбережение", "پایان تماس": "Завершить", "میکروفون": "Микрофон", "دوربین": "Камера", "چرخش دوربین": "Перевернуть", "پاسخ": "Ответить", "رد": "Отклонить", "در حال اتصال": "Подключение", "جنسیت": "Пол", "مرد": "Мужской", "زن": "Женский", "نمی‌گویم": "Не указывать", "تاریخ تولد": "Дата рождения", "تولد": "Рождение", "گروه جدید": "Новая группа", "کانال جدید": "Новый канал", "مخاطب جدید": "Новый контакт", "مخاطبین من": "Мои контакты", "دعوت مخاطب": "Пригласить контакт", "ثبت استوری": "Опубликовать историю", "مخاطبین": "Контакты", "امروز": "Сегодня", "دیروز": "Вчера", "آنلاین": "В сети", "آخرین بازدید": "Был(а) в сети", "تاریک": "Тёмная", "روشن": "Светлая", "خودکار": "Авто", "فعال": "Включено", "غیرفعال": "Выключено", "خاموش": "Выкл.", "حالت نمایش": "Режим отображения", "رنگ تم": "Цвет темы", "مهمان": "Гость", "ورود با گوگل": "Войти через Google", "تماس": "Звонок", "پیام": "Сообщение", "یک گفت‌وگو را انتخاب کن": "Выберите чат", "هنوز چتی ندارید": "Чатов пока нет", "به ماکوان چت خوش آمدی": "Добро пожаловать в MACuan Cht", "ذخیره شد": "Сохранено", "حذف شد": "Удалено", "کپی شد": "Скопировано", "استوری جدید": "Новая история", "انتشار استوری": "Опубликовать", "گالری": "Галерея", "فایل": "Файл", "مکان": "Место", "موسیقی": "Музыка", "نظرسنجی": "Опрос", "جست‌وجو در پیام‌ها": "Поиск по сообщениям", "حالت مهمان": "Гостевой режим", "ورود / ثبت‌نام": "Вход / Регистрация", "گروه": "Группа", "کانال": "Канал", "حالت ذخیره انرژی": "Режим энергосбережения", "خاموش کردن انیمیشن‌ها": "Отключить анимации", "خاموش کردن محو پس‌زمینه": "Отключить размытие фона", "خاموش کردن لرزش": "Отключить вибрацию"}, "es": {"تنظیمات": "Ajustes", "گفت‌وگو": "Chats", "پست‌ها": "Publicaciones", "استوری": "Historias", "استوری‌ها": "Historias", "منو": "Menú", "جست‌وجو": "Buscar", "همه گفت‌وگوها": "Todos los chats", "خوانده‌نشده": "No leídos", "پیام شخصی": "Mensajes directos", "گروه‌ها": "Grupos", "کانال‌ها": "Canales", "پیام‌های ذخیره‌شده": "Mensajes guardados", "حریم خصوصی و امنیت": "Privacidad y seguridad", "تم و ظاهر": "Tema y apariencia", "پس‌زمینه چت": "Fondo del chat", "دکمه‌ها و پوشه‌ها": "Botones y carpetas", "دستگاه‌ها": "Dispositivos", "زبان": "Idioma", "حساب‌ها": "Cuentas", "اعلان‌ها": "Notificaciones", "نصب برنامه": "Instalar la app", "پشتیبانی": "Soporte", "خروج از حساب": "Cerrar sesión", "ذخیره": "Guardar", "بستن": "Cerrar", "ارسال": "Enviar", "حذف": "Eliminar", "ویرایش": "Editar", "لغو": "Cancelar", "کپی": "Copiar", "اشتراک‌گذاری": "Compartir", "نام": "Nombre", "نام کاربری": "Nombre de usuario", "بیوگرافی": "Biografía", "شماره موبایل": "Número de móvil", "ورود": "Entrar", "ثبت‌نام": "Registrarse", "ایمیل": "Correo", "رمز عبور": "Contraseña", "فراموشی رمز عبور": "Olvidé mi contraseña", "تبلیغات": "Anuncio", "استوری من": "Mi historia", "استوری‌های من": "Mis historias", "ذخیره انرژی": "Ahorro de energía", "پایان تماس": "Finalizar", "میکروفون": "Micrófono", "دوربین": "Cámara", "چرخش دوربین": "Girar cámara", "پاسخ": "Responder", "رد": "Rechazar", "در حال اتصال": "Conectando", "جنسیت": "Género", "مرد": "Hombre", "زن": "Mujer", "نمی‌گویم": "Prefiero no decirlo", "تاریخ تولد": "Fecha de nacimiento", "تولد": "Nacimiento", "گروه جدید": "Nuevo grupo", "کانال جدید": "Nuevo canal", "مخاطب جدید": "Nuevo contacto", "مخاطبین من": "Mis contactos", "دعوت مخاطب": "Invitar contacto", "ثبت استوری": "Publicar historia", "مخاطبین": "Contactos", "امروز": "Hoy", "دیروز": "Ayer", "آنلاین": "En línea", "آخرین بازدید": "Última vez", "تاریک": "Oscuro", "روشن": "Claro", "خودکار": "Automático", "فعال": "Activado", "غیرفعال": "Desactivado", "خاموش": "Apagado", "حالت نمایش": "Modo de pantalla", "رنگ تم": "Color del tema", "مهمان": "Invitado", "ورود با گوگل": "Entrar con Google", "تماس": "Llamada", "پیام": "Mensaje", "یک گفت‌وگو را انتخاب کن": "Elige un chat", "هنوز چتی ندارید": "Aún no tienes chats", "به ماکوان چت خوش آمدی": "Bienvenido a MACuan Cht", "ذخیره شد": "Guardado", "حذف شد": "Eliminado", "کپی شد": "Copiado", "استوری جدید": "Nueva historia", "انتشار استوری": "Publicar historia", "گالری": "Galería", "فایل": "Archivo", "مکان": "Ubicación", "موسیقی": "Música", "نظرسنجی": "Encuesta", "جست‌وجو در پیام‌ها": "Buscar mensajes", "حالت مهمان": "Modo invitado", "ورود / ثبت‌نام": "Entrar / Registrarse", "گروه": "Grupo", "کانال": "Canal", "حالت ذخیره انرژی": "Modo de ahorro de energía", "خاموش کردن انیمیشن‌ها": "Desactivar animaciones", "خاموش کردن محو پس‌زمینه": "Desactivar desenfoque", "خاموش کردن لرزش": "Desactivar vibración"}, "fr": {"تنظیمات": "Paramètres", "گفت‌وگو": "Discussions", "پست‌ها": "Publications", "استوری": "Stories", "استوری‌ها": "Stories", "منو": "Menu", "جست‌وجو": "Rechercher", "همه گفت‌وگوها": "Toutes les discussions", "خوانده‌نشده": "Non lus", "پیام شخصی": "Messages privés", "گروه‌ها": "Groupes", "کانال‌ها": "Chaînes", "پیام‌های ذخیره‌شده": "Messages enregistrés", "حریم خصوصی و امنیت": "Confidentialité et sécurité", "تم و ظاهر": "Thème et apparence", "پس‌زمینه چت": "Fond de discussion", "دکمه‌ها و پوشه‌ها": "Boutons et dossiers", "دستگاه‌ها": "Appareils", "زبان": "Langue", "حساب‌ها": "Comptes", "اعلان‌ها": "Notifications", "نصب برنامه": "Installer l'application", "پشتیبانی": "Assistance", "خروج از حساب": "Se déconnecter", "ذخیره": "Enregistrer", "بستن": "Fermer", "ارسال": "Envoyer", "حذف": "Supprimer", "ویرایش": "Modifier", "لغو": "Annuler", "کپی": "Copier", "اشتراک‌گذاری": "Partager", "نام": "Nom", "نام کاربری": "Nom d'utilisateur", "بیوگرافی": "Bio", "شماره موبایل": "Numéro de mobile", "ورود": "Connexion", "ثبت‌نام": "S'inscrire", "ایمیل": "E-mail", "رمز عبور": "Mot de passe", "فراموشی رمز عبور": "Mot de passe oublié", "تبلیغات": "Pub", "استوری من": "Ma story", "استوری‌های من": "Mes stories", "ذخیره انرژی": "Économie d'énergie", "پایان تماس": "Raccrocher", "میکروفون": "Micro", "دوربین": "Caméra", "چرخش دوربین": "Retourner", "پاسخ": "Répondre", "رد": "Refuser", "در حال اتصال": "Connexion en cours", "جنسیت": "Genre", "مرد": "Homme", "زن": "Femme", "نمی‌گویم": "Je préfère ne pas dire", "تاریخ تولد": "Date de naissance", "تولد": "Naissance", "گروه جدید": "Nouveau groupe", "کانال جدید": "Nouvelle chaîne", "مخاطب جدید": "Nouveau contact", "مخاطبین من": "Mes contacts", "دعوت مخاطب": "Inviter un contact", "ثبت استوری": "Publier une story", "مخاطبین": "Contacts", "امروز": "Aujourd'hui", "دیروز": "Hier", "آنلاین": "En ligne", "آخرین بازدید": "Dernière connexion", "تاریک": "Sombre", "روشن": "Clair", "خودکار": "Automatique", "فعال": "Activé", "غیرفعال": "Désactivé", "خاموش": "Désactivé", "حالت نمایش": "Mode d'affichage", "رنگ تم": "Couleur du thème", "مهمان": "Invité", "ورود با گوگل": "Se connecter avec Google", "تماس": "Appel", "پیام": "Message", "یک گفت‌وگو را انتخاب کن": "Choisissez une discussion", "هنوز چتی ندارید": "Aucune discussion pour l'instant", "به ماکوان چت خوش آمدی": "Bienvenue sur MACuan Cht", "ذخیره شد": "Enregistré", "حذف شد": "Supprimé", "کپی شد": "Copié", "استوری جدید": "Nouvelle story", "انتشار استوری": "Publier la story", "گالری": "Galerie", "فایل": "Fichier", "مکان": "Position", "موسیقی": "Musique", "نظرسنجی": "Sondage", "جست‌وجو در پیام‌ها": "Rechercher des messages", "حالت مهمان": "Mode invité", "ورود / ثبت‌نام": "Connexion / Inscription", "گروه": "Groupe", "کانال": "Chaîne", "حالت ذخیره انرژی": "Mode économie d'énergie", "خاموش کردن انیمیشن‌ها": "Désactiver les animations", "خاموش کردن محو پس‌زمینه": "Désactiver le flou", "خاموش کردن لرزش": "Désactiver les vibrations"}, "de": {"تنظیمات": "Einstellungen", "گفت‌وگو": "Chats", "پست‌ها": "Beiträge", "استوری": "Storys", "استوری‌ها": "Storys", "منو": "Menü", "جست‌وجو": "Suchen", "همه گفت‌وگوها": "Alle Chats", "خوانده‌نشده": "Ungelesen", "پیام شخصی": "Direktnachrichten", "گروه‌ها": "Gruppen", "کانال‌ها": "Kanäle", "پیام‌های ذخیره‌شده": "Gespeicherte Nachrichten", "حریم خصوصی و امنیت": "Datenschutz und Sicherheit", "تم و ظاهر": "Design und Aussehen", "پس‌زمینه چت": "Chat-Hintergrund", "دکمه‌ها و پوشه‌ها": "Schaltflächen und Ordner", "دستگاه‌ها": "Geräte", "زبان": "Sprache", "حساب‌ها": "Konten", "اعلان‌ها": "Benachrichtigungen", "نصب برنامه": "App installieren", "پشتیبانی": "Support", "خروج از حساب": "Abmelden", "ذخیره": "Speichern", "بستن": "Schließen", "ارسال": "Senden", "حذف": "Löschen", "ویرایش": "Bearbeiten", "لغو": "Abbrechen", "کپی": "Kopieren", "اشتراک‌گذاری": "Teilen", "نام": "Name", "نام کاربری": "Benutzername", "بیوگرافی": "Bio", "شماره موبایل": "Handynummer", "ورود": "Anmelden", "ثبت‌نام": "Registrieren", "ایمیل": "E-Mail", "رمز عبور": "Passwort", "فراموشی رمز عبور": "Passwort vergessen", "تبلیغات": "Werbung", "استوری من": "Meine Story", "استوری‌های من": "Meine Storys", "ذخیره انرژی": "Energiesparen", "پایان تماس": "Beenden", "میکروفون": "Mikrofon", "دوربین": "Kamera", "چرخش دوربین": "Wechseln", "پاسخ": "Antworten", "رد": "Ablehnen", "در حال اتصال": "Verbindung wird hergestellt", "جنسیت": "Geschlecht", "مرد": "Männlich", "زن": "Weiblich", "نمی‌گویم": "Keine Angabe", "تاریخ تولد": "Geburtsdatum", "تولد": "Geburt", "گروه جدید": "Neue Gruppe", "کانال جدید": "Neuer Kanal", "مخاطب جدید": "Neuer Kontakt", "مخاطبین من": "Meine Kontakte", "دعوت مخاطب": "Kontakt einladen", "ثبت استوری": "Story posten", "مخاطبین": "Kontakte", "امروز": "Heute", "دیروز": "Gestern", "آنلاین": "Online", "آخرین بازدید": "Zuletzt online", "تاریک": "Dunkel", "روشن": "Hell", "خودکار": "Automatisch", "فعال": "An", "غیرفعال": "Aus", "خاموش": "Aus", "حالت نمایش": "Anzeigemodus", "رنگ تم": "Designfarbe", "مهمان": "Gast", "ورود با گوگل": "Mit Google anmelden", "تماس": "Anruf", "پیام": "Nachricht", "یک گفت‌وگو را انتخاب کن": "Wähle einen Chat", "هنوز چتی ندارید": "Noch keine Chats", "به ماکوان چت خوش آمدی": "Willkommen bei MACuan Cht", "ذخیره شد": "Gespeichert", "حذف شد": "Gelöscht", "کپی شد": "Kopiert", "استوری جدید": "Neue Story", "انتشار استوری": "Story veröffentlichen", "گالری": "Galerie", "فایل": "Datei", "مکان": "Standort", "موسیقی": "Musik", "نظرسنجی": "Umfrage", "جست‌وجو در پیام‌ها": "Nachrichten durchsuchen", "حالت مهمان": "Gastmodus", "ورود / ثبت‌نام": "Anmelden / Registrieren", "گروه": "Gruppe", "کانال": "Kanal", "حالت ذخیره انرژی": "Energiesparmodus", "خاموش کردن انیمیشن‌ها": "Animationen ausschalten", "خاموش کردن محو پس‌زمینه": "Unschärfe ausschalten", "خاموش کردن لرزش": "Vibration ausschalten"}};
 const DICT=LANG==='en'?EN:Object.assign({},EN,XL[LANG]||{});
 Object.assign(EN,{"چت‌های بایگانی‌شده": "Archived chats", "برای بازگشت بزن": "Tap to go back", "در حال ارسال": "Sending", "در حال ارسال پست": "Posting", "ارسال استوری لغو شود؟": "Cancel story upload?", "مخصوص خودت": "Just for you"});
+Object.assign(EN,{"دانلود اپلیکیشن ماکوان": "Download the MACuan app", "نسخه‌ی اندروید؛ سریع‌تر و بدون مرورگر": "Android version, faster, no browser", "دانلود اپلیکیشن اندروید (APK)": "Download Android app (APK)", "دانلود شروع شد": "Download started", "نصب سریع (وب‌اپ)": "Quick install (web app)", "راهنمای افزودن به صفحه اصلی": "Add to home screen guide", "بعد از دانلود، فایل را باز کن و اجازه‌ی نصب از منابع ناشناس را بده": "After downloading, open the file and allow installing from unknown sources"});
 const PUNL=/^[()«»:.,،؛؟?!…•—＋@"'\[\]-]+/,PUNT=/[()«»:.,،؛؟?!…•—"'\[\]-]+$/;
 function trText(s){
   if(LANG==='fa'||!s||!/[؀-ۿ]/.test(s))return s;
