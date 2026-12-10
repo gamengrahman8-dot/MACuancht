@@ -537,6 +537,52 @@ body.eco-blur *{backdrop-filter:none!important;-webkit-backdrop-filter:none!impo
 .trx{width:100%;min-height:110px;resize:vertical;border-radius:14px;padding:12px;background:rgba(128,128,128,.12);color:inherit;border:0;font:inherit;box-sizing:border-box}
 .trs{flex:1;background:rgba(128,128,128,.16);color:inherit;border:0;border-radius:12px;padding:10px;font:inherit;min-width:0}
 
+/* ---------- v12 composer, emoji panel, editor ---------- */
+#bar #emoBtn svg,#bar #attBtn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bar #emoBtn.on{color:var(--b)}
+#epanel{height:310px;display:flex;flex-direction:column;background:var(--sheet,#17212b);border-top:1px solid var(--line);flex:none}
+#epanel.hide{display:none}
+#ebody{flex:1;min-height:0;display:flex;flex-direction:column}
+.escroll{flex:1;overflow:auto;padding:8px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ecats{display:flex;gap:2px;overflow-x:auto;padding:4px 8px;border-bottom:1px solid var(--line);flex:none}
+.ecats button{font-size:22px;padding:4px 9px;border-radius:10px;background:none;border:0;flex:none}
+.ecats button.on{background:rgba(128,128,128,.25)}
+.egrid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;flex:1;overflow:auto;padding:6px 8px;overscroll-behavior:contain}
+.egrid button{font-size:27px;height:42px;padding:0;background:none;border:0;border-radius:10px}
+.egrid button:active{background:rgba(128,128,128,.3)}
+.stkg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stkg button{background:none;border:0;padding:2px;border-radius:12px}.stkg button:active{background:rgba(128,128,128,.25)}
+.stkg svg{width:100%;display:block}
+.gifg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gifg .gt{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#000;border:0;padding:0}
+.gifg .gt img,.gifg .gt video{width:100%;height:100%;object-fit:cover;display:block}
+.gifg .gadd{background:rgba(128,128,128,.2);font-size:34px;color:inherit}
+.gifg .gempty{grid-column:1/-1;white-space:pre-line;text-align:center;font-size:13px;color:var(--mute);padding:12px}
+#etabs{display:flex;border-top:1px solid var(--line);flex:none}
+#etabs button{flex:1;padding:12px 4px;background:none;border:0;border-top:3px solid transparent;color:var(--mute);font-size:14px}
+#etabs button.on{color:var(--b);border-top-color:var(--b)}
+.m.stk2{background:none!important;box-shadow:none;padding:0}
+.stkv svg{width:150px;height:150px;display:block}
+#ied{position:fixed;inset:0;z-index:400;background:#000;display:flex;flex-direction:column;color:#fff}
+#ied .it{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px}
+#ied .it b{flex:1;text-align:center}
+#ied .ib svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ied .stg2{flex:1;min-height:0;display:grid;place-items:center;padding:4px}
+#ied .iw{position:relative;touch-action:none;background:#111}
+#ied .iw canvas{position:absolute;inset:0;width:100%;height:100%}
+#ied .tl{display:flex;gap:10px;align-items:center;padding:8px 12px;overflow-x:auto;flex:none}
+#ied .sw{width:30px;height:30px;border-radius:50%;border:3px solid transparent;flex:none;padding:0}
+#ied .sw.on{border-color:#fff;transform:scale(1.15)}
+#ied .tb{flex:none;padding:7px 14px;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;border:0;font-size:13px}
+#ied .tb.on{background:var(--a)}
+#ied input[type=range]{width:90px;flex:none;accent-color:var(--a)}
+#ied .cp{display:flex;gap:8px;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));flex:none}
+#ied .cp input{flex:1;border-radius:22px;background:rgba(255,255,255,.14);color:#fff;border:0;padding:0 16px;height:46px}
+.svbn{padding:4px 14px 10px}.svh{padding:6px 18px;font-weight:700;font-size:15px}
+.soc4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:8px 14px 30px}
+.soc4 button{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;color:inherit;font-size:12px;padding:0}
+.soc4 svg{width:58px;height:58px;border-radius:15px;box-shadow:0 6px 14px rgba(0,0,0,.28)}
+
 </style>
 </head>
 <body>
@@ -637,13 +683,15 @@ window.addEventListener('offline',function(){window.__conn(true)});
         </div>
       </div></div>
       <div id="bar" class="glass">
-        <button id="mic" title="ضبط"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
         <button class="btn ib" id="send" style="width:46px;height:46px;padding:0"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></button>
-        <textarea id="txt" rows="1" placeholder="پیام..."></textarea>
+        <button id="mic" title="ضبط"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
         <button class="ib" id="attBtn" title="پیوست"><svg viewBox="0 0 24 24"><path d="M21 11l-9 9a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/></svg></button>
+        <textarea id="txt" rows="1" placeholder="پیام..."></textarea>
+        <button class="ib" id="emoBtn" title="ایموجی"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.5 2.300 2.200 4 2.200s3-.7 4-2.200"/><circle cx="9" cy="10" r=".6"/><circle cx="15" cy="10" r=".6"/></svg></button>
         <button class="btn hide" id="joinBtn" style="flex:1">پیوستن</button>
         <span class="mut hide" id="ro" style="flex:1;padding:12px">فقط مدیران می‌توانند در کانال پیام بدهند</span>
       </div>
+      <div id="epanel" class="hide"><div id="ebody"></div><div id="etabs"><button data-t="sticker">استیکر</button><button data-t="gif">گیف</button><button data-t="emoji">ایموجی</button></div></div>
     </div>
   </section>
 </div>
@@ -703,7 +751,7 @@ let LOCAL={arch:{},hid:{},muted:{},pinned:{},cleared:{},drafts:{},slow:{}};
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem('mc_'+k+'_'+uid))||d}catch(e){return d}};
 const saveL=k=>{try{localStorage.setItem('mc_'+k+'_'+uid,JSON.stringify(LOCAL[k]))}catch(e){}};
 const canPostIn=d=>!!d&&!!(d.members&&d.members[uid])&&((d.type!=='channel'&&!(d.type==='group'&&(d.closed||(d.lock&&d.lock.all))))||staff(d));
-const VERIFIED=['macuan'],verIds=new Set();
+const VERIFIED=['macuan','sport'],verIds=new Set();
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e};
 let me=null,uid=null,cur=null,curData=null,stopMsgs=null,stopX=null,chats={},watchers={},ucache={},avTmp=null,tab='',openedAt=0,reads={},pres=null,typers=0,started=false,msgSeen={};const pendSeen=[];
 const botId=()=>'bot_'+uid,savedId=()=>'saved_'+uid,isPin=id=>id===botId()||id===savedId();
@@ -936,15 +984,17 @@ const APK='/macuan.apk',isAndroid=/Android/i.test(navigator.userAgent);
 const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||document.referrer.startsWith('android-app://')||!!window.Capacitor;
 const dlApk=()=>{const l=document.createElement('a');l.href=APK;l.download='macuan.apk';document.body.append(l);l.click();l.remove()};
 async function loadBanner(){try{ADS=(await get(ref(db,'ads/banner'))).val()}catch(e){ADS=null}renderBanner()}
-function renderBanner(){
-  const B=$('adb');if(!B)return;B.innerHTML='';
+function adCard(){
   const a=ADS&&(ADS.t||ADS.img)?ADS:(isAndroid&&!isInstalled()?{t:'دانلود اپلیکیشن ماکوان',s:'نسخه‌ی اندروید؛ سریع‌تر و بدون مرورگر',url:APK,apk:1}:{t:'به ماکوان چت خوش آمدی',s:'پیام‌رسان سریع، امن و زیبا',url:''});
   const c=el('div','adc');
   if(a.img){const im=new Image();im.src=a.img;c.append(im)}
   const tx=el('div','adt');tx.append(el('b',null,a.t||''),el('span',null,a.s||''));
   c.append(tx,el('i','tag','تبلیغات'));
   c.onclick=()=>{if(a.apk)dlApk();else if(a.url)window.open(a.url,'_blank','noopener')};
-  B.append(c);
+  return c;
+}
+function renderBanner(){
+  const B=$('adb');if(!B)return;B.innerHTML='';B.append(adCard());
 }
 function bannerModal(){
   modal((b,close)=>{
@@ -1037,7 +1087,7 @@ function botReply(t){
 }
 
 /* ---------- list & search ---------- */
-const previewOf=m=>m.text||(m.img||m.imgs?'عکس':m.poll?'نظرسنجی':m.video?(m.video.round?'پیام ویدیویی':'ویدیو'):m.audio?((m.audio.name||'').startsWith('Voice')?'پیام صوتی':'موسیقی'):m.loc?'مکان':'فایل');
+const previewOf=m=>m.text||(m.stk?'استیکر':m.gif?'گیف':m.img||m.imgs?'عکس':m.poll?'نظرسنجی':m.video?(m.video.round?'پیام ویدیویی':'ویدیو'):m.audio?((m.audio.name||'').startsWith('Voice')?'پیام صوتی':'موسیقی'):m.loc?'مکان':'فایل');
 const savedKey=()=>'mc_savedon_'+uid;
 const savedOn=()=>{try{return JSON.parse(localStorage.getItem(savedKey())||'null')}catch(e){return null}};
 function markSaved(t,ts){try{localStorage.setItem(savedKey(),JSON.stringify({ts:ts||Date.now(),t:(t||'').slice(0,60)}))}catch(e){}renderList()}
@@ -1169,7 +1219,7 @@ function head(){
   const d=curData;setAv($('chAv'),d.photo,d.icon||d.name);$('chName').textContent=d.name||'';if(isVer(d.vid||cur))$('chName').append(vbadge());setSub();
   {const ok=d.type==='dm'&&d.vid;$('callA').classList.toggle('hide',!ok);$('callV').classList.toggle('hide',!ok)}
   const mem=isMember(),canPost=canPostIn(d);
-  ['txt','attBtn'].forEach(i=>$(i).classList.toggle('hide',!canPost));micUI();
+  ['txt','attBtn','emoBtn'].forEach(i=>$(i).classList.toggle('hide',!canPost));micUI();
   $('joinBtn').classList.toggle('hide',!!mem);$('ro').classList.toggle('hide',!(mem&&!canPost));$('ro').textContent=(d.type==='group'&&d.closed)?'گروه بسته است؛ فقط مدیران می‌توانند پیام بدهند':'فقط مدیران می‌توانند در کانال پیام بدهند';
   if(!mem&&d.type!=='dm')$('joinBtn').textContent='پیوستن به '+kind(d);
   {const ro=$('ro');ro.classList.remove('muteb');ro.onclick=null;
@@ -1193,25 +1243,26 @@ async function openChat(id,preset){
   cur=id;curData=preset||chats[id]||(await get(ref(db,'chats/'+id))).val()||{};openedAt=Date.now();pres=null;typers=0;msgSeen={};
   if($('app').classList.contains('full'))showView('chats');
   $('app').classList.add('in');$('ph').classList.add('hide');$('chat').classList.remove('hide');
-  head();renderList();$('msgs').innerHTML='';$('csq').value='';$('cs').classList.add('hide');if(stopMsgs)stopMsgs();if(stopX)stopX();markRead(id);$('txt').value=LOCAL.drafts[id]||'';micUI();
+  head();renderList();$('msgs').innerHTML='';$('csq').value='';$('cs').classList.add('hide');if(stopMsgs)stopMsgs();if(stopX)stopX();markRead(id);$('txt').value=LOCAL.drafts[id]||'';micUI();epOpen(false);
   const q=query(ref(db,'messages/'+id),limitToLast(150)),type=curData.type,offs=[];let lastDay='';replyTo=null;$('rp').classList.add('hide');
   if(type==='dm'){const o=Object.keys(curData.members||{}).find(k=>k!==uid);if(o){presHide=false;getUser(o).then(u=>allowed(u,o,'seen')).then(ok=>{if(cur===id){presHide=!ok;setSub()}});offs.push(onValue(ref(db,'presence/'+o),s=>{pres=s.val();setSub();paintTicks()}))}}
   if(!isPin(id))offs.push(onValue(ref(db,'typing/'+id),s=>{typers=Object.keys(s.val()||{}).filter(k=>k!==uid).length;setSub()}));
   const build=async(m,key)=>{
     if(m.sys){const x=el('div','dv',m.text);x.dataset.k=key;return x}
-    const d=el('div','m'+(m.uid===uid?' me':'')+(m.sticker?' stk':''));d.dataset.k=key;
+    const d=el('div','m'+(m.uid===uid?' me':'')+(m.sticker?' stk':'')+(m.stk?' stk2':''));d.dataset.k=key;
     if(m.uid!==uid&&!['dm','bot','saved'].includes(type)){const u=await getUser(m.uid),sp=el('span','n',u.name);if(isVer(m.uid))sp.append(vbadge());sp.style.cursor='pointer';sp.onclick=e=>{e.stopPropagation();userModal(m.uid,u)};d.append(sp)}
     if(m.fwd)d.append(el('span','fw','فوروارد از '+m.fwd));
     if(m.reply){const qq=el('div','q');qq.append(el('b',null,m.reply.n||''),el('span',null,m.reply.t||''));qq.onclick=e=>{e.stopPropagation();jumpTo(m.reply.k)};d.append(qq)}
     if(m.imgs){const g=el('div','alb');Object.values(m.imgs).forEach(src=>{const i=new Image();i.src=src;i.onclick=()=>lightbox(src);g.append(i)});d.append(g)}
     if(m.img){const i=new Image();i.src=m.img;i.onclick=()=>lightbox(m.img);d.append(i)}
+    if(m.stk){const w=el('div','stkv');w.innerHTML=STK_MAP[m.stk]||'';d.append(w)}
     if(m.file){const a=el('a','f','فایل: '+m.file.name);a.href=m.file.data;a.download=m.file.name;d.append(a)}
     if(m.poll)d.append(pollEl(m,key,id));
     if(m.loc)d.append(locEl(m.loc));
     if(m.audio){const w=el('div','au');w.append(el('b',null,''+m.audio.name));const au=document.createElement('audio');au.controls=true;au.preload='none';au.src=m.audio.data;au.onpointerdown=e=>e.stopPropagation();w.append(au,speedBtn(au));d.append(w)}
     if(m.video&&m.video.path)d.append(bigVideo(m.video));
     else if(m.video){const v=document.createElement('video');v.src=m.video.data;v.playsInline=true;v.preload='metadata';v.onpointerdown=e=>e.stopPropagation();
-      if(m.video.round){v.className='vm';v.onclick=()=>{if(v.paused){v.muted=false;v.play()}else v.pause()}}else{v.className='mv';v.controls=true}d.append(v)}
+      if(m.video.round){v.className='vm';v.onclick=()=>{if(v.paused){v.muted=false;v.play()}else v.pause()}}else if(m.video.gif){v.className='mv';v.autoplay=true;v.muted=true;v.loop=true;v.controls=false;v.onclick=()=>{v.paused?v.play():v.pause()}}else{v.className='mv';v.controls=true}d.append(v)}
     if(m.text)linkify(d,m.text);
     if(m.re&&Object.keys(m.re).length){
       const cnt={},mine={};Object.entries(m.re).forEach(([k,v])=>{const e=(v==='like'||v===true)?'❤':v;cnt[e]=(cnt[e]||0)+1;if(k===uid)mine[e]=1});
@@ -1267,6 +1318,7 @@ function msgMenu(m,key,id){
      if(m.text)qb('کپی',()=>copyT(m.text));
      qb('اشتراک‌گذاری',()=>shareMsg(m));
      if(id!==savedId())qb('ذخیره',()=>saveMsg(m));
+     if(m.gif||(m.video&&m.video.gif&&m.video.data))qb('ذخیره گیف',()=>saveGifMsg(m));
      b.append(qr)}
     if(isMember()&&!isPin(id)){const er=el('div','row2');['👍','❤','😂','😮','😢','🔥'].forEach(e=>{const x=el('button','btn g',e);x.style.fontSize='22px';x.onclick=()=>{close();react(id,key,e==='❤'?'like':e)};er.append(x)});b.append(er)}
     if(isMember()&&!isPin(id))add((m.re&&m.re[uid])?'برداشتن پسند':'پسندیدن',()=>react(id,key,'like'));
@@ -1307,7 +1359,7 @@ async function forwardMsg(m){
     const L=el('div');L.style.cssText='display:flex;flex-direction:column;gap:2px;overflow:auto;max-height:50vh';b.append(L);
     const targets=[[savedId(),pins().saved],...Object.entries(chats).filter(([id,d])=>canPostIn(d))];
     targets.forEach(([id,d])=>L.append(rowFor(id,{...d,sub:''},async()=>{
-      close();const o={uid,ts:Date.now(),fwd:from};['text','img','imgs','file','audio','loc','video'].forEach(k=>{if(m[k])o[k]=m[k]});if(m.poll)o.poll=m.poll;if(m.sticker)o.sticker=true;
+      close();const o={uid,ts:Date.now(),fwd:from};['text','img','imgs','file','audio','loc','video','gif','stk'].forEach(k=>{if(m[k])o[k]=m[k]});if(m.poll)o.poll=m.poll;if(m.sticker)o.sticker=true;
       if(locked(d,msgKind(o)))return lockToast();
       {const er=spamBlock(d,id,o.text);if(er)return toast(er)}
       if((d.type==='group'||d.type==='channel')&&isDirty(o.text))return toast('ربات ماکوان: محتوای مستهجن مجاز نیست');
@@ -1345,7 +1397,7 @@ async function shareMsg(m){
     await copyT((m.text||'')+'\n'+SITE);
   }catch(e){}
 }
-async function saveMsg(m){const o={uid,ts:Date.now()};['text','img','imgs','file','audio','loc','video'].forEach(k=>{if(m[k])o[k]=m[k]});await push(ref(db,'messages/'+savedId()),o);markSaved(previewOf(o),o.ts);toast('ذخیره شد')}
+async function saveMsg(m){const o={uid,ts:Date.now()};['text','img','imgs','file','audio','loc','video','gif','stk'].forEach(k=>{if(m[k])o[k]=m[k]});await push(ref(db,'messages/'+savedId()),o);markSaved(previewOf(o),o.ts);toast('ذخیره شد')}
 
 let tt,tOn='';
 function stopTyping(){clearTimeout(tt);if(tOn){remove(ref(db,'typing/'+tOn+'/'+uid)).catch(()=>{});tOn=''}}
@@ -1404,7 +1456,7 @@ async function post(m){
   if(replyTo){m.reply=replyTo;replyTo=null;$('rp').classList.add('hide')}
   if(!(await sendMsg(id,m))){return}stopTyping();
   if(id===savedId())markSaved(previewOf(m),m.ts);
-  if(!isPin(id))await update(ref(db,'chats/'+id),{lastTs:m.ts,lastBy:uid,lastText:m.text||(m.ttt?'بازی دوز':m.img||m.imgs?'عکس':m.poll?'نظرسنجی':m.video?(m.video.round?'پیام ویدیویی':'ویدیو'):m.audio?((m.audio.name||'').startsWith('Voice')?'پیام صوتی':'موسیقی'):m.loc?'مکان':'فایل')});
+  if(!isPin(id))await update(ref(db,'chats/'+id),{lastTs:m.ts,lastBy:uid,lastText:m.text||(m.stk?'استیکر':m.gif?'گیف':m.ttt?'بازی دوز':m.img||m.imgs?'عکس':m.poll?'نظرسنجی':m.video?(m.video.round?'پیام ویدیویی':'ویدیو'):m.audio?((m.audio.name||'').startsWith('Voice')?'پیام صوتی':'موسیقی'):m.loc?'مکان':'فایل')});
   if(curData&&curData.slow&&curData.type==='group'){LOCAL.slow[id]=Date.now();saveL('slow')}
   if(id===botId()&&m.text)botReply(m.text);
 }
@@ -1574,8 +1626,8 @@ const setMicIcon=()=>{$('mic').innerHTML=micMode==='video'?CAM_SVG:MIC_SVG};
 }
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();const q=$('q');if(q){showView('chats');q.focus()}}});
 const galInp=document.createElement('input');galInp.type='file';galInp.accept='image/*,video/*';galInp.multiple=true;galInp.hidden=true;document.body.append(galInp);
-let galSel=[],galUrls=[];
-const attClose=()=>{$('attSheet').classList.add('hide');galUrls.forEach(u=>URL.revokeObjectURL(u));galUrls=[];galSel=[];$('agal').innerHTML=''};
+let galSel=[],galUrls=[],galGif=false;
+const attClose=()=>{$('attSheet').classList.add('hide');galUrls.forEach(u=>URL.revokeObjectURL(u));galUrls=[];galSel=[];galGif=false;$('agal').innerHTML=''};
 function attGal(){
   const g=$('agal');g.innerHTML='';galUrls.forEach(u=>URL.revokeObjectURL(u));galUrls=[];
   if(!galSel.length){const b=el('button','gp');b.innerHTML='<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg><b>انتخاب عکس و ویدیو از گالری</b><span>چند مورد را با هم انتخاب کن</span>';b.onclick=attPick;g.append(b);return}
@@ -1585,19 +1637,44 @@ function attGal(){
     c.append(t,el('i',null,o.on?'✓':''));if(o.f.type.startsWith('video/'))c.append(el('u',null,'▶'));
     c.onclick=()=>{o.on=!o.on;attGal()};grid.append(c)});
   const n=galSel.filter(o=>o.on).length,bar=el('div','gb'),more=el('button','btn g','افزودن'),go=el('button','btn','ارسال ('+n.toLocaleString(LOC)+')');
-  more.onclick=attPick;go.disabled=!n;go.onclick=()=>{const fs=galSel.filter(o=>o.on).map(o=>o.f);attClose();sendGallery(fs)};
+  more.onclick=attPick;go.disabled=!n;go.onclick=()=>{const fs=galSel.filter(o=>o.on).map(o=>o.f),gif=galGif;attClose();sendGallery(fs,gif)};
+  if(galSel.some(o=>o.on&&o.f.type.startsWith('video/'))){const gf=el('button','btn g','GIF '+(galGif?'✓':''));gf.onclick=()=>{galGif=!galGif;attGal()};bar.append(gf)}
   bar.append(more,go);g.append(grid,bar);
 }
 async function attPick(){const fs=await pickMany(galInp);if(!fs.length)return;galSel=[...galSel,...fs.filter(f=>/^(image|video)\//.test(f.type)).map(f=>({f,on:true}))].slice(0,30);attGal()}
+const clearTxt=()=>{$('txt').value='';micUI();if(cur){delete LOCAL.drafts[cur];saveL('drafts')}};
 async function sendImages(fs){
-  const id=cur;if(fs.length>10)toast('حداکثر ۱۰ عکس با هم ارسال می‌شود');
-  try{const a=[];for(const f of fs.slice(0,10))a.push(await shrink(f,fs.length>1?900:1100,fs.length>1?.65:.72));
-    if(cur!==id)return toast('ارسال لغو شد');await post(a.length>1?{imgs:a}:{img:a[0]})}catch(e){toast('ارسال نشد')}
+  const id=cur,cap=$('txt').value.trim();
+  const gifs=fs.filter(f=>f.type==='image/gif'),im=fs.filter(f=>f.type!=='image/gif');
+  for(const g of gifs){
+    if(g.size>5*1048576){toast('حجم گیف بیشتر از ۵ مگابایت است');continue}
+    try{await post({img:await readURL(g),gif:true})}catch(e){toast('ارسال نشد')}
+  }
+  if(!im.length)return;
+  if(im.length===1){
+    const r=await imageEditor(im[0],cap);if(!r)return;
+    if(cur!==id)return toast('ارسال لغو شد');
+    if(cap&&r.cap===cap)clearTxt();
+    try{await post(r.cap?{img:r.data,text:r.cap}:{img:r.data})}catch(e){toast('ارسال نشد')}
+    return;
+  }
+  if(im.length>10)toast('حداکثر ۱۰ عکس با هم ارسال می‌شود');
+  try{const a=[];for(const f of im.slice(0,10))a.push(await shrink(f,1100,.78));
+    if(cur!==id)return toast('ارسال لغو شد');
+    const m={imgs:a};if(cap){m.text=cap;clearTxt()}
+    await post(m)}catch(e){toast('ارسال نشد')}
 }
-async function sendGallery(fs){
+async function sendVideoAsGif(f){
+  if(f.size>6*1048576)return toast('برای گیف، حجم ویدیو باید کمتر از ۶ مگابایت باشد');
+  const url=URL.createObjectURL(f),dur=await new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>r(v.duration);v.onerror=()=>r(0);v.src=url});
+  URL.revokeObjectURL(url);
+  if(!dur)return toast('ویدیو قابل پخش نیست');if(dur>20)return toast('برای گیف، حداکثر ۲۰ ثانیه');
+  try{await post({video:{data:await readURL(f),gif:true,mime:f.type,dur:Math.round(dur)}})}catch(e){toast('ارسال نشد')}
+}
+async function sendGallery(fs,gif){
   const im=fs.filter(f=>f.type.startsWith('image/')),vd=fs.filter(f=>f.type.startsWith('video/'));
   if(im.length)await sendImages(im);
-  for(const v of vd)await sendVideoFile(v);
+  for(const v of vd)await (gif?sendVideoAsGif(v):sendVideoFile(v));
 }
 function contactShare(){
   const ids=Object.keys(contacts||{});if(!ids.length)return toast('هنوز مخاطبی نداری');
@@ -2689,9 +2766,165 @@ $('fab').onclick=e=>{e.stopPropagation();toggle('fabMenu')};
 $('addSt').onclick=()=>addStoryModal();
 $('fabMenu').onclick=e=>{const a=e.target.dataset.a;if(a==='group')createModal('group');if(a==='channel')createModal('channel');if(a==='newc')newContactModal();if(a==='list')contactsModal();if(a==='invite')inviteModal();if(a==='story')addStoryModal()};
 
+const EMO=[{"i": "😀", "n": "صورتک‌ها", "e": "😀 😁 😂 😃 😄 😅 😆 😇 😈 😉 😊 😋 😌 😍 😎 😏 😐 😑 😒 😓 😔 😕 😖 😗 😘 😙 😚 😛 😜 😝 😞 😟 😠 😡 😢 😣 😤 😥 😦 😧 😨 😩 😪 😫 😬 😭 😮 😯 😰 😱 😲 😳 😴 😵 😶 😷 😸 😹 😺 😻 😼 😽 😾 😿 🙀 🙁 🙂 🙃 🙄 🙅 🙆 🙇 🙈 🙉 🙊 🙋 🙌 🙍 🙎 🙏 🤐 🤑 🤒 🤓 🤔 🤕 🤖 🤗 🤘 🤙 🤚 🤛 🤜 🤝 🤞 🤟 🤠 🤡 🤢 🤣 🤤 🤥 🤦 🤧 🤨 🤩 🤪 🤫 🤬 🤭 🤮 🤯 🥰 🥳 🥺 🥴 🥵 🥶 🥱 😈 👿 👹 👺 💩 👻 💀 ☠️ 👽 👾 🤖 🎃"}, {"i": "👍", "n": "دست و آدم‌ها", "e": "👆 👇 👈 👉 👊 👋 👌 👍 👎 👏 👐 ✌️ 🤞 🤟 🤘 🤙 🤝 🤲 ✊ ✋ 🖐 🖖 🤚 ☝️ ✍️ 🙌 🙏 💪 💅 🤳 👀 👂 👃 👅 👄 💋 🧠 🦷 🦴 👦 👧 👨 👩 👪 👫 👬 👭 👮 👯 👰 👱 👲 👳 👴 👵 👶 👷 👸 👼 🎅 🤶 🧙 🧚 🧛 🧜 🧝 🧞 🧟 💃 🕺 🚶 🏃 🙋 🙇 🤦 🤷 🙅 🙆 💁 💆 💇"}, {"i": "❤️", "n": "قلب و نماد", "e": "❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💓 💔 💕 💖 💗 💘 💙 💚 💛 💜 💝 💞 💟 ✨ ⭐ 🌟 💫 ⚡ 🔥 💥 💢 💦 💨 💤 ✅ ❌ ❓ ❗ ‼️ 💯 🔔 🔕 🎵 🎶 ➕ ➖ ✔️ ☑️ ⭕ 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ ▶️ ⏸ ⏩ ⏪ 🔀 🔁 🔼 🔽 ♻️ ⚠️ 🚫 🔞 ©️ ®️ ™️ ☮️ ☯️ ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓"}, {"i": "🐱", "n": "طبیعت", "e": "🐀 🐁 🐂 🐃 🐄 🐅 🐆 🐇 🐈 🐉 🐊 🐋 🐌 🐍 🐎 🐏 🐐 🐑 🐒 🐓 🐔 🐕 🐖 🐗 🐘 🐙 🐚 🐛 🐜 🐝 🐞 🐟 🐠 🐡 🐢 🐣 🐤 🐥 🐦 🐧 🐨 🐩 🐪 🐫 🐬 🐭 🐮 🐯 🐰 🐱 🐲 🐳 🐴 🐵 🐶 🐷 🐸 🐹 🐺 🐻 🐼 🐽 🐾 🦀 🦁 🦂 🦃 🦄 🦅 🦆 🦇 🦈 🦉 🦊 🦋 🦌 🦍 🦎 🦏 🦐 🦑 🌵 🎄 🌲 🌳 🌴 🌱 🌿 ☘️ 🍀 🍁 🍂 🍃 🍄 🌾 💐 🌷 🌹 🥀 🌺 🌸 🌼 🌻 🌞 🌝 🌛 🌙 🌈 ☀️ ⛅ ☁️ ❄️ ⛄ 🌊 💧"}, {"i": "🍔", "n": "غذا", "e": "🍅 🍆 🍇 🍈 🍉 🍊 🍋 🍌 🍍 🍎 🍏 🍐 🍑 🍒 🍓 🍔 🍕 🍖 🍗 🍘 🍙 🍚 🍛 🍜 🍝 🍞 🍟 🍠 🍡 🍢 🍣 🍤 🍥 🍦 🍧 🍨 🍩 🍪 🍫 🍬 🍭 🍮 🍯 🍰 🍱 🍲 🍳 🍴 🍵 🍶 🍷 🍸 🍹 🍺 🍻 🍼 🍽 🍾 🍿 🥐 🥑 🥒 🥓 🥔 🥕 🥖 🥗 🥘 🥙 🥚 🥛 🥜 🥝 🥞 🥟 🥠 🥡 🥢 🥣 🥤 🥥 🥦 🥧 🥨 🥩 🥪 🥫 ☕"}, {"i": "⚽", "n": "فعالیت", "e": "⚽ 🏀 🏈 ⚾ 🎾 🏐 🏉 🎱 🏓 🏸 🏒 🏑 🏏 ⛳ 🏹 🎣 🥊 🥋 🎽 🛹 ⛸ 🎿 🏆 🥇 🥈 🥉 🏅 🎖 🎫 🎪 🎭 🎨 🎬 🎤 🎧 🎼 🎹 🥁 🎷 🎺 🎸 🎻 🎲 🎯 🎳 🎮 🎰 🧩 🏊 🚴 🏋 🤸 🧘 ⛹"}, {"i": "🚗", "n": "سفر و اشیا", "e": "🚀 🚁 🚂 🚃 🚄 🚅 🚆 🚇 🚈 🚉 🚊 🚋 🚌 🚍 🚎 🚏 🚐 🚑 🚒 🚓 🚔 🚕 🚖 🚗 🚘 🚙 🚚 🚛 🚜 🚝 🚞 🚟 🚠 🚡 🚢 🚣 🚤 ✈️ 🛫 🛬 🏠 🏢 🏥 🏦 🏨 🏪 🏫 ⛪ 🕌 🗼 🌋 ⛺ 📱 💻 ⌨️ 🖥 📷 📹 🎥 📞 ☎️ 📺 📻 ⏰ ⌚ 💡 🔦 💰 💵 💳 💎 🔧 🔨 ⚙️ 🔑 🔒 🔓 🔍 📦 ✉️ 📝 📅 📈 📌 📍 📎 🎁 🎈 🎉 🎊 🎀 💊 💉 🧪 🔬 🔭 📡"}, {"i": "🏳️", "n": "پرچم", "e": "🇮🇷 🇦🇫 🇹🇷 🇮🇶 🇸🇦 🇦🇪 🇴🇲 🇶🇦 🇰🇼 🇧🇭 🇪🇬 🇵🇰 🇮🇳 🇹🇯 🇦🇿 🇺🇿 🇹🇲 🇷🇺 🇺🇸 🇬🇧 🇩🇪 🇫🇷 🇮🇹 🇪🇸 🇨🇳 🇯🇵 🇰🇷 🇨🇦 🇧🇷 🇦🇷 🏁 🚩 🏳️"}];
+
+/* ---------- پنل ایموجی، استیکر و گیف ---------- */
+const FSVG=(inner,skin)=>'<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="106" r="88" fill="rgba(0,0,0,.18)"/><circle cx="100" cy="100" r="88" fill="'+(skin||'#ffd23f')+'" stroke="#d99a00" stroke-width="4"/><ellipse cx="68" cy="56" rx="28" ry="13" fill="#fff" opacity=".3"/>'+inner+'</svg>';
+const SE={ov:'<ellipse cx="70" cy="88" rx="10" ry="15" fill="#3b2a00"/><ellipse cx="130" cy="88" rx="10" ry="15" fill="#3b2a00"/><circle cx="73" cy="82" r="4" fill="#fff"/><circle cx="133" cy="82" r="4" fill="#fff"/>',
+ hp:'<path d="M52 92q16-24 32 0M116 92q16-24 32 0" stroke="#3b2a00" stroke-width="9" fill="none" stroke-linecap="round"/>',
+ sl:'<path d="M52 86q16 16 32 0M116 86q16 16 32 0" stroke="#3b2a00" stroke-width="9" fill="none" stroke-linecap="round"/>',
+ ht:'<path transform="translate(70 88) scale(1.1)" d="M0 12C-30-8-14-34 0-14 14-34 30-8 0 12Z" fill="#ff2d55"/><path transform="translate(130 88) scale(1.1)" d="M0 12C-30-8-14-34 0-14 14-34 30-8 0 12Z" fill="#ff2d55"/>',
+ sh:'<rect x="38" y="70" width="52" height="34" rx="14" fill="#111"/><rect x="110" y="70" width="52" height="34" rx="14" fill="#111"/><path d="M90 82h20" stroke="#111" stroke-width="7"/><path d="M48 78l14-4" stroke="#fff" stroke-width="4" opacity=".5"/>',
+ wd:'<circle cx="70" cy="88" r="17" fill="#fff" stroke="#3b2a00" stroke-width="4"/><circle cx="130" cy="88" r="17" fill="#fff" stroke="#3b2a00" stroke-width="4"/><circle cx="70" cy="90" r="7" fill="#3b2a00"/><circle cx="130" cy="90" r="7" fill="#3b2a00"/>',
+ br:'<path d="M48 66l38 14M152 66l-38 14" stroke="#3b2a00" stroke-width="10" stroke-linecap="round"/>'};
+const SM={sm:'<path d="M56 128q44 44 88 0" stroke="#3b2a00" stroke-width="9" fill="none" stroke-linecap="round"/>',
+ bg:'<path d="M52 122q48 70 96 0z" fill="#5a1a00" stroke="#3b2a00" stroke-width="6" stroke-linejoin="round"/><path d="M78 150q22-16 44 0q-22 18-44 0z" fill="#ff6b81"/>',
+ fr:'<path d="M62 152q38-36 76 0" stroke="#3b2a00" stroke-width="9" fill="none" stroke-linecap="round"/>',
+ o:'<ellipse cx="100" cy="142" rx="15" ry="20" fill="#5a1a00"/>',
+ ln:'<path d="M70 142h60" stroke="#3b2a00" stroke-width="9" stroke-linecap="round"/>',
+ sk:'<path d="M64 136q36 22 72-8" stroke="#3b2a00" stroke-width="9" fill="none" stroke-linecap="round"/>',
+ tg:'<path d="M84 142v20a16 16 0 0 0 32 0v-20" fill="#ff6b81" stroke="#d63a56" stroke-width="3"/><path d="M56 128q44 44 88 0" stroke="#3b2a00" stroke-width="9" fill="none" stroke-linecap="round"/>'};
+const SX={tear:'<path d="M54 110q-12 24 0 34q12-10 0-34zM146 110q-12 24 0 34q12-10 0-34z" fill="#6ec1ff"/>',blush:'<circle cx="46" cy="118" r="13" fill="#ff8aa0" opacity=".6"/><circle cx="154" cy="118" r="13" fill="#ff8aa0" opacity=".6"/>',
+ zzz:'<text x="138" y="44" font-size="34" font-weight="bold" fill="#3b82f6">Z</text><text x="162" y="22" font-size="24" font-weight="bold" fill="#3b82f6">z</text>',q:'<text x="146" y="50" font-size="54" fill="#fff" stroke="#3b2a00" stroke-width="2" font-weight="bold">?</text>',
+ hat:'<path d="M100 2l36 44H64z" fill="#ff3b6b"/><circle cx="100" cy="4" r="9" fill="#ffd23f"/><circle cx="84" cy="30" r="4" fill="#fff"/><circle cx="108" cy="24" r="4" fill="#fff"/><circle cx="118" cy="38" r="4" fill="#fff"/>'};
+const CSV=(em,tx,c1)=>'<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="8" width="184" height="184" rx="44" fill="'+c1+'"/><text x="100" y="118" font-size="88" text-anchor="middle">'+em+'</text><text x="100" y="172" font-size="30" font-weight="bold" fill="#fff" text-anchor="middle">'+tx+'</text></svg>';
+const STK=[
+ ['f1',FSVG(SE.ov+SM.sm)],['f2',FSVG(SE.hp+SM.bg+SX.tear)],['f3',FSVG(SE.ht+SM.sm+SX.blush)],['f4',FSVG(SE.ov+SM.fr+SX.tear)],
+ ['f5',FSVG(SE.br+SE.ov+SM.fr,'#ff7a59')],['f6',FSVG(SE.sh+SM.sk)],['f7',FSVG('<ellipse cx="70" cy="88" rx="10" ry="15" fill="#3b2a00"/><path d="M116 92q16-24 32 0" stroke="#3b2a00" stroke-width="9" fill="none" stroke-linecap="round"/>'+SM.tg)],['f8',FSVG(SE.sl+SM.ln+SX.zzz)],
+ ['f9',FSVG(SE.wd+SM.o)],['f10',FSVG(SE.ov+SM.ln+SX.q)],['f11',FSVG(SE.hp+SM.bg+SX.hat)],['f12',FSVG(SE.hp+SM.sm+SX.blush)],
+ ['c1',CSV('👍','عالی','#2f8cff')],['c2',CSV('❤️','دوستت دارم','#e11d48')],['c3',CSV('🔥','آتیش','#f97316')],['c4',CSV('🎉','تبریک','#a855f7')],['c5',CSV('🙏','ممنون','#16a34a')],['c6',CSV('👋','سلام','#0ea5e9')]
+].map(([id,svg])=>({id,svg}));
+const STK_MAP=Object.fromEntries(STK.map(s=>[s.id,s.svg]));
+const RECK='mc_emo_recent';
+const emoRecent=()=>{try{return JSON.parse(localStorage.getItem(RECK)||'[]')}catch(e){return []}};
+function emoPush(e){let r=emoRecent().filter(x=>x!==e);r.unshift(e);r=r.slice(0,24);try{localStorage.setItem(RECK,JSON.stringify(r))}catch(x){}}
+function insertEmoji(e){
+  const t=$('txt'),f=document.activeElement===t,s=f?t.selectionStart:t.value.length,en=f?t.selectionEnd:s;
+  t.value=t.value.slice(0,s)+e+t.value.slice(en);t.selectionStart=t.selectionEnd=s+e.length;
+  t.dispatchEvent(new Event('input'));emoPush(e);
+}
+let epTab='emoji',epCat=0;
+function epOpen(on){
+  const p=$('epanel');if(!p)return;
+  p.classList.toggle('hide',!on);$('emoBtn').classList.toggle('on',on);
+  if(on){$('txt').blur();epRender();setTimeout(()=>{const m=$('msgs');m.scrollTop=m.scrollHeight},60)}
+}
+$('emoBtn').onclick=e=>{e.stopPropagation();epOpen($('epanel').classList.contains('hide'))};
+$('txt').addEventListener('focus',()=>{if(!$('epanel').classList.contains('hide'))epOpen(false)});
+$('etabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;epTab=b.dataset.t;epRender()};
+function epRender(){
+  document.querySelectorAll('#etabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===epTab));
+  const bd=$('ebody');bd.innerHTML='';
+  if(epTab==='emoji')epEmoji(bd);else if(epTab==='sticker')epSticker(bd);else epGif(bd);
+}
+function epEmoji(bd){
+  if(epCat===0&&!emoRecent().length)epCat=1;
+  const list=[{i:'🕘',e:emoRecent().join(' ')},...EMO],cats=el('div','ecats'),g=el('div','egrid ut');
+  list.forEach((c,k)=>{const b=el('button',k===epCat?'on':'',c.i);b.dataset.k=k;cats.append(b)});
+  const del=el('button',null,'⌫');del.dataset.k='del';del.style.marginInlineStart='auto';cats.append(del);
+  const fill=()=>{g.innerHTML='';const arr=(list[epCat].e||'').split(' ').filter(Boolean),fr=document.createDocumentFragment();
+    arr.forEach(x=>{const b=document.createElement('button');b.textContent=x;fr.append(b)});g.append(fr);g.scrollTop=0};
+  cats.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.k==='del'){const t=$('txt');t.value=Array.from(t.value).slice(0,-1).join('');t.dispatchEvent(new Event('input'));return}
+    epCat=+b.dataset.k;[...cats.children].forEach(x=>x.classList.toggle('on',x.dataset.k==String(epCat)));fill()};
+  g.onclick=e=>{const b=e.target.closest('button');if(b)insertEmoji(b.textContent)};
+  bd.append(cats,g);fill();
+}
+function epSticker(bd){
+  const g=el('div','stkg escroll');
+  STK.forEach(s=>{const b=el('button');b.dataset.id=s.id;b.innerHTML=s.svg;g.append(b)});
+  g.onclick=e=>{const b=e.target.closest('button');if(b)post({stk:b.dataset.id}).catch(()=>toast('ارسال نشد'))};
+  bd.append(g);
+}
+const gifDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('mc_gifs',1);r.onupgradeneeded=()=>r.result.createObjectStore('g',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function gifAll(){try{const db=await gifDB();return await new Promise(ok=>{const q=db.transaction('g').objectStore('g').getAll();q.onsuccess=()=>ok(q.result.sort((a,b)=>b.ts-a.ts));q.onerror=()=>ok([])})}catch(e){return []}}
+async function gifPut(o){const db=await gifDB();return new Promise((ok,no)=>{const t=db.transaction('g','readwrite');t.objectStore('g').put(o);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
+async function gifDel(id){const db=await gifDB();return new Promise(ok=>{const t=db.transaction('g','readwrite');t.objectStore('g').delete(id);t.oncomplete=ok;t.onerror=ok})}
+async function saveGifMsg(m){
+  const kind=m.video?'video':'img',data=m.video?m.video.data:m.img;if(!data)return toast('این گیف قابل ذخیره نیست');
+  try{await gifPut({id:String(Date.now()),ts:Date.now(),kind,data});toast('گیف ذخیره شد')}catch(e){toast('ذخیره نشد')}
+}
+const gifInp=document.createElement('input');gifInp.type='file';gifInp.accept='image/gif,video/*';gifInp.hidden=true;document.body.append(gifInp);
+async function saveGifFile(f){
+  try{
+    if(f.type==='image/gif'){if(f.size>5*1048576)return toast('حجم گیف بیشتر از ۵ مگابایت است');await gifPut({id:String(Date.now()),ts:Date.now(),kind:'img',data:await readURL(f)})}
+    else if(f.type.startsWith('video/')){if(f.size>6*1048576)return toast('حجم ویدیو باید کمتر از ۶ مگابایت باشد');await gifPut({id:String(Date.now()),ts:Date.now(),kind:'video',data:await readURL(f)})}
+    else return toast('فقط گیف یا ویدیوی کوتاه');
+    toast('گیف ذخیره شد');
+  }catch(e){toast('ذخیره نشد')}
+}
+async function epGif(bd){
+  const g=el('div','gifg escroll');bd.append(g);
+  const add=el('button','gt gadd','＋');add.onclick=async()=>{const f=await pick(gifInp);if(f){await saveGifFile(f);if(epTab==='gif')epRender()}};
+  g.append(add);
+  const all=await gifAll();if(epTab!=='gif')return;
+  if(!all.length)g.append(el('div','gempty','گیفی ذخیره نکرده‌ای\nروی گیف داخل چت نگه دار و «ذخیره گیف» را بزن'));
+  all.forEach(o=>{
+    const b=el('button','gt');let m;
+    if(o.kind==='video'){m=document.createElement('video');m.src=o.data+'#t=0.1';m.muted=true;m.preload='metadata';m.playsInline=true}else{m=new Image();m.src=o.data;m.decoding='async'}
+    b.append(m);
+    let tm=null,long=false;
+    b.onpointerdown=()=>{long=false;tm=setTimeout(()=>{long=true;if(confirm('این گیف حذف شود؟'))gifDel(o.id).then(()=>{if(epTab==='gif')epRender()})},650)};
+    b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearTimeout(tm);
+    b.onclick=()=>{if(long)return;post(o.kind==='video'?{video:{data:o.data,gif:true,mime:'video/mp4'}}:{img:o.data,gif:true}).catch(()=>toast('ارسال نشد'))};
+    g.append(b);
+  });
+}
+/* ---------- ویرایشگر عکس ---------- */
+function imageEditor(file,cap0){
+  return new Promise(async res=>{
+    const im=new Image();try{im.src=await readURL(file);await im.decode()}catch(e){toast('عکس باز نشد');return res(null)}
+    const s=Math.min(1,1600/Math.max(im.width,im.height));
+    const base=document.createElement('canvas');base.width=Math.max(1,Math.round(im.width*s));base.height=Math.max(1,Math.round(im.height*s));base.getContext('2d').drawImage(im,0,0,base.width,base.height);
+    const dr=document.createElement('canvas');dr.width=base.width;dr.height=base.height;
+    let strokes=[],tool='draw',color='#ff3b30',size=8,curS=null;
+    const w=el('div');w.id='ied';
+    const top=el('div','it'),x=el('button','ib','✕'),ti=el('b',null,'ویرایش عکس'),un=el('button','ib'),ro=el('button','ib');
+    un.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';
+    ro.innerHTML='<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.700"/><path d="M21 3v6h-6"/></svg>';
+    top.append(x,ti,un,ro);
+    const stage=el('div','stg2'),wrap=el('div','iw');wrap.append(base,dr);stage.append(wrap);
+    const tl=el('div','tl'),COLS=['#ff3b30','#ff9500','#ffcc00','#34c759','#00c7ff','#007aff','#af52de','#ffffff','#000000'];
+    const sws=COLS.map(c=>{const b=el('button','sw');b.style.background=c;b.dataset.c=c;tl.append(b);return b});
+    const br=el('button','tb','قلم'),er=el('button','tb','پاک‌کن رنگ'),clr=el('button','tb','پاک کردن همه'),rg=el('input');rg.type='range';rg.min=2;rg.max=40;rg.value=size;rg.oninput=()=>{size=+rg.value};
+    tl.append(br,er,rg,clr);
+    const cp=el('div','cp'),ci=el('input'),sd=el('button','btn ib');ci.placeholder='متن عکس...';ci.value=cap0||'';
+    sd.style.cssText='width:46px;height:46px;padding:0;border-radius:50%';sd.innerHTML='<svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>';
+    cp.append(ci,sd);w.append(top,stage,tl,cp);
+    const sync=()=>{sws.forEach(b=>b.classList.toggle('on',tool==='draw'&&b.dataset.c===color));br.classList.toggle('on',tool==='draw');er.classList.toggle('on',tool==='erase')};
+    sws.forEach(b=>b.onclick=()=>{color=b.dataset.c;tool='draw';sync()});br.onclick=()=>{tool='draw';sync()};er.onclick=()=>{tool='erase';sync()};
+    const layout=()=>{const cw=stage.clientWidth-8,ch=stage.clientHeight-8,sc=Math.min(cw/base.width,ch/base.height);wrap.style.width=Math.max(10,Math.floor(base.width*sc))+'px';wrap.style.height=Math.max(10,Math.floor(base.height*sc))+'px'};
+    const seg=(st,a,b)=>{const c=dr.getContext('2d');c.globalCompositeOperation=st.tool==='erase'?'destination-out':'source-over';c.strokeStyle=st.color;c.lineWidth=st.w;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0]+((a[0]===b[0]&&a[1]===b[1])?.01:0),b[1]);c.stroke()};
+    const redraw=()=>{dr.getContext('2d').clearRect(0,0,dr.width,dr.height);strokes.forEach(st=>{for(let i=0;i<st.pts.length;i++)seg(st,st.pts[Math.max(0,i-1)],st.pts[i])})};
+    const pt=e=>{const r=dr.getBoundingClientRect();return[(e.clientX-r.left)*dr.width/r.width,(e.clientY-r.top)*dr.height/r.height]};
+    dr.onpointerdown=e=>{e.preventDefault();dr.setPointerCapture(e.pointerId);const r=dr.getBoundingClientRect(),k=dr.width/r.width;curS={tool,color,w:Math.max(2,size*k*(tool==='erase'?1.6:1)),pts:[pt(e)]};strokes.push(curS);seg(curS,curS.pts[0],curS.pts[0])};
+    dr.onpointermove=e=>{if(!curS)return;const p=pt(e),l=curS.pts[curS.pts.length-1];curS.pts.push(p);seg(curS,l,p)};
+    dr.onpointerup=dr.onpointercancel=()=>{curS=null};
+    un.onclick=()=>{strokes.pop();redraw()};clr.onclick=()=>{strokes=[];redraw()};
+    ro.onclick=()=>{const t=document.createElement('canvas');t.width=base.width;t.height=base.height;const c=t.getContext('2d');c.drawImage(base,0,0);c.drawImage(dr,0,0);
+      base.width=t.height;base.height=t.width;const b=base.getContext('2d');b.save();b.translate(base.width,0);b.rotate(Math.PI/2);b.drawImage(t,0,0);b.restore();dr.width=base.width;dr.height=base.height;strokes=[];layout()};
+    const done=v=>{removeEventListener('resize',layout);w.remove();res(v)};
+    x.onclick=()=>done(null);
+    sd.onclick=()=>{const o=document.createElement('canvas');o.width=base.width;o.height=base.height;const c=o.getContext('2d');c.drawImage(base,0,0);c.drawImage(dr,0,0);done({data:o.toDataURL('image/jpeg',.88),cap:ci.value.trim()})};
+    document.body.append(w);sync();layout();addEventListener('resize',layout);
+  });
+}
 /* ---------- خدمات ---------- */
-const SVC={news:'https://telewebion.com',ai:'https://claude.ai',sport:'macuan_sport'};
+const SVC={news:'https://telewebion.com',ai:'https://claude.ai',sport:'sport'};
+// لینک صفحه‌های خودت را اینجا بگذار
+const SOC={instagram:'https://www.instagram.com/',telegram:'https://t.me/',whatsapp:'https://wa.me/',youtube:'https://www.youtube.com/',x:'https://x.com/',facebook:'https://www.facebook.com/',tiktok:'https://www.tiktok.com/',linkedin:'https://www.linkedin.com/'};
 const SIC={calc:'<rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h2M14 19h2"/>',tr:'<path d="M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c0 3-3 6-6 8M13 21l4-10 4 10M14.5 18h5"/>',news:'<rect x="2" y="6" width="20" height="13" rx="3"/><path d="M8 2l4 4 4-4"/>',ai:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',sport:'<circle cx="12" cy="12" r="9"/><path d="M12 3v4l4 3-1.5 5h-5L8 10l4-3M3.5 9.5L8 10M20.5 9.5L16 10M9.5 15L7 19M14.5 15L17 19"/>'};
+SIC.social='<circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.700 10.700l6.600-3.400M8.700 13.300l6.600 3.400"/>';
+const SOCIAL=[
+['اینستاگرام','instagram','<defs><linearGradient id="gig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#gig)"/><rect x="12" y="12" width="24" height="24" rx="7" fill="none" stroke="#fff" stroke-width="3"/><circle cx="24" cy="24" r="6" fill="none" stroke="#fff" stroke-width="3"/><circle cx="31.500" cy="16.500" r="1.800" fill="#fff"/>'],
+['تلگرام','telegram','<circle cx="24" cy="24" r="24" fill="#2AABEE"/><path d="M11 23.500l24-9.600c1.100-.4 2 .3 1.700 1.700l-4 19c-.3 1.300-1.100 1.600-2.200 1l-6-4.400-2.900 2.800c-.3.300-.6.600-1.200.6l.4-6.100 11-9.900c.5-.4-.1-.7-.7-.3l-13.600 8.600-5.900-1.800c-1.300-.4-1.300-1.300.3-1.900z" fill="#fff"/>'],
+['واتساپ','whatsapp','<circle cx="24" cy="24" r="24" fill="#25D366"/><path d="M24 11a13 13 0 0 0-11 19.800L11 37l6.400-1.700A13 13 0 1 0 24 11z" fill="none" stroke="#fff" stroke-width="3"/><path d="M19.500 18.500c.5-1 1.300-.9 1.700.1l.9 2.100c.2.500 0 .9-.4 1.300l-.7.800c1 2 2.600 3.500 4.700 4.500l.9-1c.4-.4.9-.5 1.300-.3l2 1c.9.5.8 1.300.1 2.100-1.400 1.600-3.700 1.700-6 .6-3.400-1.600-6-4.600-6.500-7.400-.2-1 .1-1.800 1-1.700z" fill="#fff"/>'],
+['یوتیوب','youtube','<rect x="2" y="10" width="44" height="28" rx="9" fill="#FF0000"/><path d="M20 17l11 7-11 7z" fill="#fff"/>'],
+['ایکس','x','<rect width="48" height="48" rx="12" fill="#000"/><path d="M13 12l22 24M35 12L13 36" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'],
+['فیس‌بوک','facebook','<circle cx="24" cy="24" r="24" fill="#1877F2"/><path d="M26.500 38V26h4l.7-4.700h-4.700v-3c0-1.400.5-2.300 2.400-2.300h2.400V12c-.4 0-1.900-.2-3.600-.2-3.600 0-6 2.200-6 6.200v3.300h-4V26h4v12z" fill="#fff"/>'],
+['تیک‌تاک','tiktok','<rect width="48" height="48" rx="12" fill="#000"/><path d="M25 12v17.500a4.500 4.500 0 1 1-4.500-4.500" fill="none" stroke="#25F4EE" stroke-width="4" stroke-linecap="round" transform="translate(-1.500 1)"/><path d="M25 12v17.500a4.500 4.500 0 1 1-4.500-4.500M25 12c.5 4 3.500 6.500 8 6.800" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'],
+['لینکدین','linkedin','<rect width="48" height="48" rx="12" fill="#0A66C2"/><rect x="12" y="19" width="5" height="17" fill="#fff"/><circle cx="14.500" cy="13.500" r="3" fill="#fff"/><path d="M21 19h5v2.500c1-1.800 3-3 5.500-3 4.500 0 5.500 3 5.500 6.500V36h-5v-9c0-2-.5-3.500-2.500-3.500S26 25 26 27v9h-5z" fill="#fff"/>']
+].map(([n,k,s])=>[n,k,'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+s+'</svg>']);
 async function openSport(){
   const h=clean(SVC.sport);
   try{
@@ -2706,10 +2939,15 @@ function buildServices(box){
   box.innerHTML='';
   const hd=el('div','hdr'),h=el('h3',null,'خدمات');h.style.flex='1';hd.append(h);box.append(hd);
   const g=el('div','svg3');
-  [['ماشین حساب','#ff9500',SIC.calc,calcModal],['ترجمه زبان‌ها','#007aff',SIC.tr,translateModal],['خبر فوری','#ff3b30',SIC.news,()=>window.open(SVC.news,'_blank','noopener')],['هوش مصنوعی','#af52de',SIC.ai,()=>window.open(SVC.ai,'_blank','noopener')],['کانال ورزشی','#34c759',SIC.sport,openSport]].forEach(([n,c,ic,fn])=>{
+  [['ماشین حساب','#ff9500',SIC.calc,calcModal],['ترجمه زبان‌ها','#007aff',SIC.tr,translateModal],['خبر فوری','#ff3b30',SIC.news,()=>window.open(SVC.news,'_blank','noopener')],['هوش مصنوعی','#af52de',SIC.ai,()=>window.open(SVC.ai,'_blank','noopener')],['کانال ورزشی','#34c759',SIC.sport,openSport],['شبکه اجتماعی','#e1306c',SIC.social,()=>window.open(SOC.instagram,'_blank','noopener')]].forEach(([n,c,ic,fn])=>{
     const t=el('button','svt');t.innerHTML='<span class="svi" style="background:'+c+'"><svg viewBox="0 0 24 24">'+ic+'</svg></span><b></b>';t.lastChild.textContent=n;t.onclick=fn;g.append(t);
   });
   box.append(g);
+  const bn=el('div','svbn');bn.append(adCard());box.append(bn);
+  box.append(el('div','svh','شبکه‌های اجتماعی'));
+  const sg=el('div','soc4');
+  SOCIAL.forEach(([n,k,svg])=>{const b=el('button');b.innerHTML=svg;b.append(el('span',null,n));b.onclick=()=>window.open(SOC[k],'_blank','noopener');sg.append(b)});
+  box.append(sg);
 }
 function calcModal(){
   modal((b,close)=>{
@@ -3479,6 +3717,7 @@ Object.assign(EN,{"چت‌های بایگانی‌شده": "Archived chats", "ب
 Object.assign(EN,{"دانلود اپلیکیشن ماکوان": "Download the MACuan app", "نسخه‌ی اندروید؛ سریع‌تر و بدون مرورگر": "Android version, faster, no browser", "دانلود اپلیکیشن اندروید (APK)": "Download Android app (APK)", "دانلود شروع شد": "Download started", "نصب سریع (وب‌اپ)": "Quick install (web app)", "راهنمای افزودن به صفحه اصلی": "Add to home screen guide", "بعد از دانلود، فایل را باز کن و اجازه‌ی نصب از منابع ناشناس را بده": "After downloading, open the file and allow installing from unknown sources"});
 Object.assign(EN,{"اعلان‌های سیستم": "System notifications", "اعلان بالای صفحه داخل برنامه": "In-app banner notifications", "نمایش متن پیام در اعلان": "Show message preview", "ارسال اعلان آزمایشی": "Send test notification", "مسدود": "Blocked", "پشتیبانی نمی‌شود": "Not supported", "اعلان‌ها را فعال کن": "Turn on notifications", "برای دیدن پیام‌های جدید بالای صفحه، اینجا بزن": "Tap here to see new messages at the top of your screen", "اعلان فعال شد": "Notifications enabled", "اجازه اعلان داده نشد": "Permission denied", "پیام جدید": "New message"});
 Object.assign(EN,{"خدمات": "Services", "ماشین حساب": "Calculator", "ترجمه زبان‌ها": "Translator", "خبر فوری": "Breaking news", "هوش مصنوعی": "AI", "کانال ورزشی": "Sports channel", "کانال ورزشی هنوز ساخته نشده": "Sports channel is not available yet", "متن را بنویس": "Type your text", "ترجمه": "Translate", "ترجمه انجام نشد؛ اینترنت را بررسی کن": "Translation failed; check your connection", "باز کردن در Google Translate": "Open in Google Translate", "خطا": "Error"});
+Object.assign(EN,{"استیکر": "Stickers", "گیف": "GIFs", "ایموجی": "Emoji", "ذخیره گیف": "Save GIF", "گیف ذخیره شد": "GIF saved", "ویرایش عکس": "Edit photo", "قلم": "Pen", "پاک‌کن رنگ": "Eraser", "پاک کردن همه": "Clear all", "متن عکس": "Caption", "شبکه اجتماعی": "Social media", "شبکه‌های اجتماعی": "Social networks", "اینستاگرام": "Instagram", "تلگرام": "Telegram", "واتساپ": "WhatsApp", "یوتیوب": "YouTube", "ایکس": "X", "فیس‌بوک": "Facebook", "تیک‌تاک": "TikTok", "لینکدین": "LinkedIn", "عالی": "Great", "دوستت دارم": "Love you", "آتیش": "Fire", "تبریک": "Congrats", "ممنون": "Thanks", "سلام": "Hi", "هنوز ایموجی اخیری نداری": "No recent emoji"});
 const PUNL=/^[()«»:.,،؛؟?!…•—＋@"'\[\]-]+/,PUNT=/[()«»:.,،؛؟?!…•—"'\[\]-]+$/;
 function trText(s){
   if(LANG==='fa'||!s||!/[؀-ۿ]/.test(s))return s;
