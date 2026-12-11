@@ -584,9 +584,9 @@ body.eco-blur *{backdrop-filter:none!important;-webkit-backdrop-filter:none!impo
 .soc4 svg{width:58px;height:58px;border-radius:15px;box-shadow:0 6px 14px rgba(0,0,0,.28)}
 
 /* ---------- v13 wallpaper, profile gallery, video editor ---------- */
-body.wp .glass{backdrop-filter:none;-webkit-backdrop-filter:none}
-body.wp,body.wp.tg{--panel:rgba(9,16,27,.58)}
-body.wp.light,body.wp.tg.light{--panel:rgba(255,255,255,.62)}
+#chat.wp .glass{backdrop-filter:none;-webkit-backdrop-filter:none}
+#chat.wp{--panel:rgba(9,16,27,.58)}
+body.light #chat.wp{--panel:rgba(255,255,255,.62)}
 .pcar{position:relative;border-radius:20px;overflow:hidden;margin:0 0 10px}
 .pslides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;aspect-ratio:1/1;max-height:360px;scrollbar-width:none}
 .pslides::-webkit-scrollbar{display:none}
@@ -846,11 +846,11 @@ function applyS(){
   r.setProperty('--a',t.a);r.setProperty('--btn',S.theme==='telegram'?'linear-gradient(135deg,#3b9bff,#1a6fe0)':t.me);r.setProperty('--b',t.b);r.setProperty('--me',t.me);r.setProperty('--fs',S.fs+'px');
   const light=S.mode==='light'||(S.mode==='auto'&&matchMedia('(prefers-color-scheme: light)').matches);
   document.body.classList.toggle('light',light);
-  const tg=S.theme==='telegram';document.body.classList.toggle('tg',tg);document.body.classList.toggle('wp',S.bg==='macuan');
+  const tg=S.theme==='telegram';document.body.classList.toggle('tg',tg);document.body.classList.remove('wp');{const ch=$('chat');if(ch){ch.classList.toggle('wp',S.bg==='macuan');ch.style.background=S.bg==='macuan'?(light?'linear-gradient(rgba(238,240,247,.88),rgba(238,240,247,.88)),url(/bg.jpg?v=3) center/cover #eef0f7':'linear-gradient(rgba(6,12,22,.12),rgba(6,12,22,.12)),url(/bg.jpg?v=3) center/cover #0b1220'):''}}
   if(tg){if(light){r.setProperty('--a','#3390ec');r.setProperty('--b','#2481cc');r.setProperty('--me','linear-gradient(#3390ec,#3390ec)')}
     const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=light?'#ffffff':'#17212b';
     if(S.bg==='tg'){document.body.style.background=light?tgTile().replace(/%23fff/g,'%23305020')+',linear-gradient(160deg,#d6e4b8,#9fc9a0)':tgTile()+',#0e1621';return}}
-  if(light&&S.bg==='macuan'){document.body.style.background='linear-gradient(rgba(238,240,247,.9),rgba(238,240,247,.9)),url(/bg.jpg?v=3) center/cover fixed #eef0f7';return}
+  if(S.bg==='macuan'){document.body.style.background=light?'#eef0f7':'#0e1621';return}
   if(light&&!(S.bg==='img'&&S.bgImg)){document.body.style.background='radial-gradient(800px 520px at 85% -10%,color-mix(in srgb,var(--a) 22%,transparent),transparent),radial-gradient(700px 500px at -10% 110%,color-mix(in srgb,var(--b) 20%,transparent),transparent),#eef0f7';return}
   document.body.style.background=(S.bg==='img'&&S.bgImg)?`linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),url("${S.bgImg}") center/cover`:(BGS[S.bg]||BGS.emoji).c();
 }
@@ -999,7 +999,7 @@ function presence(){onValue(ref(db,'.info/connected'),s=>{if(!s.val())return;con
 /* عضویت خودکار در کانال و گروه رسمی «ماکوان» (مالک: @advon) */
 let ADS=null;
 const APK='/macuan.apk',isAndroid=/Android/i.test(navigator.userAgent);
-const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||document.referrer.startsWith('android-app://')||!!window.Capacitor;
+const isInstalled=()=>/; wv\)|MACuan/i.test(navigator.userAgent)||matchMedia('(display-mode: standalone)').matches||document.referrer.startsWith('android-app://')||!!window.Capacitor;
 const dlApk=()=>{const l=document.createElement('a');l.href=APK;l.download='macuan.apk';document.body.append(l);l.click();l.remove()};
 async function loadBanner(){try{ADS=(await get(ref(db,'ads/banner'))).val()}catch(e){ADS=null}renderBanner()}
 function adCard(){
@@ -1820,20 +1820,10 @@ function openDrawer(){
     const add2=(ic,t,f)=>{const x=el('button','it');x.innerHTML=I(ic)+'<span></span>';x.lastChild.textContent=t;x.onclick=()=>{shut();f()};p.append(x)};
     add2(light?'<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>',light?'تم تاریک':'تم روشن',()=>{S.mode=light?'dark':'light';saveS();applyS();refreshSettings();openDrawer()});
     const g2=f=>()=>GUEST?guestMsg():f();
-    add2('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>','پروفایل من',g2(()=>profileModal(false)));
-    add2('<circle cx="9" cy="8" r="3.500"/><path d="M2 20a7 7 0 0 1 14 0M17 5a3.500 3.500 0 0 1 0 7M18 14a7 7 0 0 1 4 6"/>','گروه جدید',g2(()=>createModal('group')));
-    add2('<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>','کانال جدید',g2(()=>createModal('channel')));
-    add2('<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 18a5 5 0 0 1 10 0"/>','مخاطبین',g2(contactsModal));
     add2('<path d="M6 3h12v18l-6-4-6 4z"/>','پیام‌های ذخیره‌شده',g2(openSaved));
-    add2('<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>','خدمات',()=>showView('services'));
-    add2('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.800"/><path d="M21 16l-5-5-8 8"/>','پست‌ها',g2(()=>showView('posts')));
-    add2('<circle cx="12" cy="12" r="9" stroke-dasharray="3.500 3"/><circle cx="12" cy="12" r="4"/>','استوری‌های من',g2(myStoriesModal));
-    add2('<path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M13.700 21a2 2 0 0 1-3.400 0"/>','فعال کردن اعلان',g2(askNotify));
-    add2('<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>','دانلود اپلیکیشن',()=>{dlApk();toast('دانلود شروع شد')});
-    add2('<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>','نصب نسخه‌ی وب',installApp);
     add2('<circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.700 1.700 0 0 0 .3 1.800l.1.1a2 2 0 1 1-2.800 2.800l-.1-.1a1.700 1.700 0 0 0-1.800-.3 1.700 1.700 0 0 0-1 1.500V21a2 2 0 1 1-4 0v-.1a1.700 1.700 0 0 0-1.100-1.500 1.700 1.700 0 0 0-1.800.3l-.1.1a2 2 0 1 1-2.800-2.800l.1-.1a1.700 1.700 0 0 0 .3-1.800 1.700 1.700 0 0 0-1.500-1H3a2 2 0 1 1 0-4h.1a1.700 1.700 0 0 0 1.500-1.100 1.700 1.700 0 0 0-.3-1.800l-.1-.1a2 2 0 1 1 2.800-2.800l.1.100a1.700 1.700 0 0 0 1.800.3H9a1.700 1.700 0 0 0 1-1.500V3a2 2 0 1 1 4 0v.1a1.700 1.700 0 0 0 1 1.500 1.700 1.700 0 0 0 1.800-.3l.1-.1a2 2 0 1 1 2.800 2.800l-.1.1a1.700 1.700 0 0 0-.3 1.800V9a1.700 1.700 0 0 0 1.500 1H21a2 2 0 1 1 0 4h-.1a1.700 1.700 0 0 0-1.500 1z"/>','تنظیمات',openSettings);
     if(isSuper())add2('<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/>','مدیریت کل',adminModal);
-    {const v=el('div','mut','نسخه ۱۱');v.style.cssText='padding:18px 20px;text-align:right;font-size:12px;margin-top:auto';p.append(v)}
+    {const v=el('div','mut','نسخه ۱۲');v.style.cssText='padding:18px 20px;text-align:right;font-size:12px;margin-top:auto';p.append(v)}
   };
   draw();w.append(p);document.body.append(w);
 }
@@ -3416,8 +3406,7 @@ function buildSettings(b){
       sRow('زبان',(LANGS.find(l=>l[0]===LANG)||LANGS[0])[1],sGo('language')),
       sRow('حساب‌ها','',accountsModal),
       sRow('اعلان‌ها',notifState(),sGo('notif')),
-      sRow('دانلود اپلیکیشن اندروید','',()=>{dlApk();toast('دانلود شروع شد')}),
-      sRow('نصب برنامه','',installApp),
+      ...(isInstalled()?[]:[sRow('دانلود اپلیکیشن اندروید','',()=>{dlApk();toast('دانلود شروع شد')})]),
       sRow('پشتیبانی','',sGo('support'))
     ));
     if(advonUid===uid)b.append(group(sRow('بنر تبلیغاتی','',bannerModal),sRow('گزارش‌های رسیده','',reportsModal)));
