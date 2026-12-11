@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="google" content="notranslate">
 <meta name="theme-color" content="#000000">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"MACuan Cht","alternateName":["ماکوان چت","ماکوان","MACuan","macuancht"],"url":"https://gamengrahman8-dot.github.io/MACuan-cht/","applicationCategory":"CommunicationApplication","operatingSystem":"Any","inLanguage":["fa","en"],"description":"Iranian messenger with groups, channels, voice and video calls, stories and posts. پیام‌رسان ایرانی ماکوان چت.","sameAs":["https://www.instagram.com/macuancht"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"MACuan Cht","alternateName":["ماکوان چت","ماکوان","MACuan","macuancht"],"url":"https://gamengrahman8-dot.github.io/MACuan-cht/","applicationCategory":"CommunicationApplication","operatingSystem":"Any","inLanguage":["fa","en"],"description":"Iranian messenger with groups, channels, voice and video calls, stories and posts. پیام‌رسان ایرانی ماکوان چت.","sameAs":[],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://my-chat-app-398b3-default-rtdb.firebaseio.com" crossorigin>
 <link rel="preload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" as="script" crossorigin>
@@ -317,7 +317,7 @@ body{font-size:17px}
 #drw .hd .who b{display:block;font-size:19px}#drw .hd .who span{display:block;direction:ltr;font-size:16px;opacity:.85}
 #drw .it{padding:15px 20px;text-align:right;font-size:17.5px;width:100%}
 #drw .it:hover{background:rgba(128,128,128,.14)}
-body.tg{--bg:#0f4fb8;--panel:#1763d4;--line:rgba(255,255,255,.16);--mute:#c3d8f7;--sheet:#0f4fb8;--head:#0b3f9c;--mine:#2b5278}
+body.tg{--bg:#000;--panel:#121212;--line:rgba(255,255,255,.12);--mute:#8e8e93;--sheet:#000;--head:#0a0a0a;--mine:#2b5278}
 body.tg.light{--bg:#fff;--panel:#fff;--line:#e4e7ea;--ink:#000;--mute:#707579;--sheet:#fff;--head:#3390ec;--mine:#effdde}
 body.tg .modal,body.tg .modal .box,body.tg .menu,body.tg #lock,body.tg #splash{background:var(--sheet)}
 body.tg .m:not(.me){background:#182533}
@@ -759,7 +759,7 @@ const auth=getAuth(app),db=getDatabase(app);
 window.__fbok=1;
 {let ct;onValue(ref(db,'.info/connected'),s=>{clearTimeout(ct);if(s.val())window.__conn(false);else ct=setTimeout(()=>window.__conn(true),1500)})}
 setPersistence(auth,browserLocalPersistence).catch(()=>{});
-const TGL='https://t.me/MACuancht',INSTA='https://www.instagram.com/macuancht?cnvx=ZGVveDQ5N3k3NmNo',SITE='https://macuan.vercel.app/',SUPPORT='09011268205',OFFICIAL='macuan';
+const TGL='https://t.me/MACuancht',SITE='https://macuan.vercel.app/',SUPPORT='09011268205',OFFICIAL='macuan';
 const $=id=>document.getElementById(id);
 const GEARSVG='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 let LOCAL={arch:{},hid:{},muted:{},pinned:{},cleared:{},drafts:{},slow:{}};
@@ -851,7 +851,7 @@ function applyS(){
   if(tg){if(light){r.setProperty('--a','#3390ec');r.setProperty('--b','#2481cc');r.setProperty('--me','linear-gradient(#3390ec,#3390ec)')}
     const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=light?'#ffffff':'#17212b';
     if(S.bg==='tg'){document.body.style.background=light?tgTile().replace(/%23fff/g,'%23305020')+',linear-gradient(160deg,#d6e4b8,#9fc9a0)':tgTile()+',#0e1621';return}}
-  if(S.bg==='macuan'){document.body.style.background=light?'#eef0f7':'linear-gradient(180deg,#1362d8,#0a3c94) fixed #0f4fb8';return}
+  if(S.bg==='macuan'){document.body.style.background=light?'#eef0f7':'#000';return}
   if(light&&!(S.bg==='img'&&S.bgImg)){document.body.style.background='radial-gradient(800px 520px at 85% -10%,color-mix(in srgb,var(--a) 22%,transparent),transparent),radial-gradient(700px 500px at -10% 110%,color-mix(in srgb,var(--b) 20%,transparent),transparent),#eef0f7';return}
   document.body.style.background=(S.bg==='img'&&S.bgImg)?`linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),url("${S.bgImg}") center/cover`:(BGS[S.bg]||BGS.emoji).c();
 }
@@ -1840,7 +1840,7 @@ function openDrawer(){
     add2('<path d="M6 3h12v18l-6-4-6 4z"/>','پیام‌های ذخیره‌شده',g2(openSaved));
     add2('<circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.700 1.700 0 0 0 .3 1.800l.1.1a2 2 0 1 1-2.800 2.800l-.1-.1a1.700 1.700 0 0 0-1.800-.3 1.700 1.700 0 0 0-1 1.500V21a2 2 0 1 1-4 0v-.1a1.700 1.700 0 0 0-1.100-1.500 1.700 1.700 0 0 0-1.800.3l-.1.1a2 2 0 1 1-2.800-2.800l.1-.1a1.700 1.700 0 0 0 .3-1.800 1.700 1.700 0 0 0-1.500-1H3a2 2 0 1 1 0-4h.1a1.700 1.700 0 0 0 1.500-1.100 1.700 1.700 0 0 0-.3-1.800l-.1-.1a2 2 0 1 1 2.800-2.800l.1.100a1.700 1.700 0 0 0 1.800.3H9a1.700 1.700 0 0 0 1-1.500V3a2 2 0 1 1 4 0v.1a1.700 1.700 0 0 0 1 1.500 1.700 1.700 0 0 0 1.800-.3l.1-.1a2 2 0 1 1 2.800 2.800l-.1.1a1.700 1.700 0 0 0-.3 1.800V9a1.700 1.700 0 0 0 1.500 1H21a2 2 0 1 1 0 4h-.1a1.700 1.700 0 0 0-1.500 1z"/>','تنظیمات',openSettings);
     if(isSuper())add2('<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/>','مدیریت کل',adminModal);
-    {const v=el('div','mut','نسخه ۱۴');v.style.cssText='padding:18px 20px;text-align:right;font-size:12px;margin-top:auto';p.append(v)}
+    {const v=el('div','mut','نسخه ۱۶');v.style.cssText='padding:18px 20px;text-align:right;font-size:12px;margin-top:auto';p.append(v)}
   };
   draw();w.append(p);document.body.append(w);
 }
@@ -3060,15 +3060,11 @@ function buildServices(box){
   box.innerHTML='';
   const hd=el('div','hdr'),h=el('h3',null,'خدمات');h.style.flex='1';hd.append(h);box.append(hd);
   const g=el('div','svg3');
-  [['ماشین حساب','#ff9500',SIC.calc,calcModal],['ترجمه زبان‌ها','#007aff',SIC.tr,translateModal],['خبر فوری','#ff3b30',SIC.news,()=>window.open(SVC.news,'_blank','noopener')],['هوش مصنوعی','#af52de',SIC.ai,()=>window.open(SVC.ai,'_blank','noopener')],['کانال ورزشی','#34c759',SIC.sport,openSport],['شبکه اجتماعی','#e1306c',SIC.social,()=>window.open(SOC.instagram,'_blank','noopener')]].forEach(([n,c,ic,fn])=>{
+  [['ماشین حساب','#ff9500',SIC.calc,calcModal],['ترجمه زبان‌ها','#007aff',SIC.tr,translateModal],['خبر فوری','#ff3b30',SIC.news,()=>window.open(SVC.news,'_blank','noopener')],['هوش مصنوعی','#af52de',SIC.ai,()=>window.open(SVC.ai,'_blank','noopener')],['کانال ورزشی','#34c759',SIC.sport,openSport]].forEach(([n,c,ic,fn])=>{
     const t=el('button','svt');t.innerHTML='<span class="svi" style="background:'+c+'"><svg viewBox="0 0 24 24">'+ic+'</svg></span><b></b>';t.lastChild.textContent=n;t.onclick=fn;g.append(t);
   });
   box.append(g);
   const bn=el('div','svbn');bn.append(adCard());box.append(bn);
-  box.append(el('div','svh','شبکه‌های اجتماعی'));
-  const sg=el('div','soc4');
-  SOCIAL.forEach(([n,k,svg])=>{const b=el('button');b.innerHTML=svg;b.append(el('span',null,n));b.onclick=()=>window.open(SOC[k],'_blank','noopener');sg.append(b)});
-  box.append(sg);
 }
 function calcModal(){
   modal((b,close)=>{
