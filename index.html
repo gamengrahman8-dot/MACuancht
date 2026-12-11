@@ -317,7 +317,7 @@ body{font-size:17px}
 #drw .hd .who b{display:block;font-size:19px}#drw .hd .who span{display:block;direction:ltr;font-size:16px;opacity:.85}
 #drw .it{padding:15px 20px;text-align:right;font-size:17.5px;width:100%}
 #drw .it:hover{background:rgba(128,128,128,.14)}
-body.tg{--bg:#17212b;--panel:#17212b;--line:rgba(0,0,0,.35);--mute:#7f91a4;--sheet:#17212b;--head:#242f3d;--mine:#2b5278}
+body.tg{--bg:#0f4fb8;--panel:#1763d4;--line:rgba(255,255,255,.16);--mute:#c3d8f7;--sheet:#0f4fb8;--head:#0b3f9c;--mine:#2b5278}
 body.tg.light{--bg:#fff;--panel:#fff;--line:#e4e7ea;--ink:#000;--mute:#707579;--sheet:#fff;--head:#3390ec;--mine:#effdde}
 body.tg .modal,body.tg .modal .box,body.tg .menu,body.tg #lock,body.tg #splash{background:var(--sheet)}
 body.tg .m:not(.me){background:#182533}
@@ -598,6 +598,7 @@ body.light #chat.wp{--panel:rgba(255,255,255,.62)}
 .vproc .vb{display:flex;flex-direction:column;gap:14px;align-items:center;width:min(300px,80vw);text-align:center}
 .vproc progress{width:100%}
 
+body.tg:not(.light) #nav button.on{color:#fff}body.tg:not(.light) #nav button.on svg{background:rgba(255,255,255,.22)}body.tg:not(.light) #tabs button.on{color:#fff;border-color:#fff}
 </style>
 </head>
 <body>
@@ -850,7 +851,7 @@ function applyS(){
   if(tg){if(light){r.setProperty('--a','#3390ec');r.setProperty('--b','#2481cc');r.setProperty('--me','linear-gradient(#3390ec,#3390ec)')}
     const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=light?'#ffffff':'#17212b';
     if(S.bg==='tg'){document.body.style.background=light?tgTile().replace(/%23fff/g,'%23305020')+',linear-gradient(160deg,#d6e4b8,#9fc9a0)':tgTile()+',#0e1621';return}}
-  if(S.bg==='macuan'){document.body.style.background=light?'#eef0f7':'#0e1621';return}
+  if(S.bg==='macuan'){document.body.style.background=light?'#eef0f7':'linear-gradient(180deg,#1362d8,#0a3c94) fixed #0f4fb8';return}
   if(light&&!(S.bg==='img'&&S.bgImg)){document.body.style.background='radial-gradient(800px 520px at 85% -10%,color-mix(in srgb,var(--a) 22%,transparent),transparent),radial-gradient(700px 500px at -10% 110%,color-mix(in srgb,var(--b) 20%,transparent),transparent),#eef0f7';return}
   document.body.style.background=(S.bg==='img'&&S.bgImg)?`linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),url("${S.bgImg}") center/cover`:(BGS[S.bg]||BGS.emoji).c();
 }
@@ -975,6 +976,7 @@ function startApp(){
   if(started)return;started=true;saveAcct();
   ['muted','pinned','cleared','drafts','slow','arch','hid'].forEach(k=>LOCAL[k]=lsGet(k,{}));
   loadFolders();
+  try{const c=JSON.parse(localStorage.getItem('mc_cl_'+uid)||'null');if(c&&!Object.keys(chats).length){chats=c;renderList()}}catch(e){}
   listenCalls();loadBanner();runSched();setInterval(runSched,15000);
   presence();
   setTimeout(askNotifyBanner,5000);
@@ -990,7 +992,7 @@ function startApp(){
       const d=c.val();
       if(!d||!d.members||!d.members[uid]){delete chats[id];renderList();if(d&&id===cur){curData=d;head()}return}
       if(d.type==='dm'){const o=Object.keys(d.members).find(k=>k!==uid),ou=await getUser(o);d.name=ou.name;d.photo=(await allowed(ou,o,'photo'))?ou.photo:'';d.handle=ou.username;d.vid=o}
-      notify(id,chats[id],d);chats[id]=d;renderList();if(id===cur){curData=d;head()}if(pendingOpen===id){pendingOpen=null;openChat(id)}
+      notify(id,chats[id],d);chats[id]=d;renderList();clearTimeout(window.__clT);window.__clT=setTimeout(()=>{try{localStorage.setItem('mc_cl_'+uid,JSON.stringify(chats))}catch(e){}},800);if(id===cur){curData=d;head()}if(pendingOpen===id){pendingOpen=null;openChat(id)}
     })});
     Object.keys(chats).forEach(id=>{if(!ids.includes(id))delete chats[id]});renderList();
   });
@@ -1301,16 +1303,31 @@ async function openChat(id,preset){
     MC[key]=m;
     return d;
   };
-  const u1=onChildAdded(q,async s=>{
-    if(cur!==id)return;const box=$('msgs'),nb=box.scrollHeight-box.scrollTop-box.clientHeight<120,m=s.val();if(m.ts<=(LOCAL.cleared[id]||0))return;const d=await build(m,s.key);
-    const day=new Date(m.ts).toDateString();if(type!=='saved'&&day!==lastDay){lastDay=day;box.append(el('div','dv',dayLabel(m.ts)))}
-    if(m.ts>openedAt){d.classList.add('pop');d.addEventListener('animationend',()=>d.classList.remove('pop'),{once:true});party(m.text)}
-    box.append(d);if(nb||m.uid===uid)box.scrollTop=box.scrollHeight;
-    if(type==='dm'&&m.uid!==uid&&!(m.seen&&m.seen[uid]))seenMark(id,s.key);
+  const CK='mc_mc_'+uid+'_'+id;let cache={};try{cache=JSON.parse(localStorage.getItem(CK)||'{}')}catch(e){cache={}}
+  let svT;const persist=()=>{clearTimeout(svT);svT=setTimeout(()=>{const o={};Object.keys(cache).sort().slice(-60).forEach(k=>o[k]=cache[k]);cache=o;try{localStorage.setItem(CK,JSON.stringify(o))}catch(e){try{localStorage.removeItem(CK)}catch(_){}}},500)};
+  const slim=m=>{const c={};for(const k in m){if(k==='seen')continue;const v=m[k];try{if(JSON.stringify(v).length>15000)continue}catch(e){continue}c[k]=v}return c};
+  const sig=m=>{try{return JSON.stringify(slim(m))}catch(e){return ''}};
+  const seenSrv=new Set();let chain=Promise.resolve();
+  const add=async(m,key,fromCache)=>{
+    if(cur!==id)return;const box=$('msgs');if(m.ts<=(LOCAL.cleared[id]||0))return;
+    const old=box.querySelector('[data-k="'+key+'"]');
+    if(old){if(!fromCache&&sig(m)!==old.dataset.sg){const n=await build(m,key);n.dataset.sg=sig(m);old.replaceWith(n)}}
+    else{
+      const nb=box.scrollHeight-box.scrollTop-box.clientHeight<120,d=await build(m,key);d.dataset.sg=sig(m);
+      const day=new Date(m.ts).toDateString();if(type!=='saved'&&day!==lastDay){lastDay=day;box.append(el('div','dv',dayLabel(m.ts)))}
+      if(!fromCache&&m.ts>openedAt){d.classList.add('pop');d.addEventListener('animationend',()=>d.classList.remove('pop'),{once:true});party(m.text)}
+      box.append(d);if(nb||m.uid===uid)box.scrollTop=box.scrollHeight;
+    }
+    if(fromCache)return;
+    if(type==='dm'&&m.uid!==uid&&!(m.seen&&m.seen[uid]))seenMark(id,key);
     if(m.uid!==uid&&m.ts>openedAt){if(S.snd&&!LOCAL.muted[id])beep();markRead(id)}
-  });
-  const u2=onChildChanged(q,async s=>{const o=$('msgs').querySelector('[data-k="'+s.key+'"]');if(o)o.replaceWith(await build(s.val(),s.key))});
-  const u3=onChildRemoved(q,s=>{const o=$('msgs').querySelector('[data-k="'+s.key+'"]');if(o)o.remove()});
+  };
+  const enqueue=(m,key,fc)=>{chain=chain.then(()=>add(m,key,fc)).catch(()=>{})};
+  Object.keys(cache).sort().forEach(k=>enqueue(cache[k],k,true));
+  setTimeout(()=>{if(cur!==id||!seenSrv.size)return;const first=[...seenSrv].sort()[0];let ch=0;Object.keys(cache).forEach(k=>{if(k>=first&&!seenSrv.has(k)){delete cache[k];ch=1;chain=chain.then(()=>{const o=$('msgs').querySelector('[data-k="'+k+'"]');if(o&&cur===id)o.remove()})}});if(ch)persist()},3000);
+  const u1=onChildAdded(q,s=>{const m=s.val();if(!m)return;seenSrv.add(s.key);cache[s.key]=slim(m);persist();enqueue(m,s.key,false)});
+  const u2=onChildChanged(q,async s=>{cache[s.key]=slim(s.val());persist();const o=$('msgs').querySelector('[data-k="'+s.key+'"]');if(o)o.replaceWith(await build(s.val(),s.key))});
+  const u3=onChildRemoved(q,s=>{delete cache[s.key];persist();const o=$('msgs').querySelector('[data-k="'+s.key+'"]');if(o)o.remove()});
   stopMsgs=()=>{u1();u2();u3()};stopX=()=>offs.forEach(f=>f());
 }
 /* منوی نگه‌داشتن ۲ ثانیه‌ای روی پیام */
@@ -1823,7 +1840,7 @@ function openDrawer(){
     add2('<path d="M6 3h12v18l-6-4-6 4z"/>','پیام‌های ذخیره‌شده',g2(openSaved));
     add2('<circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.700 1.700 0 0 0 .3 1.800l.1.1a2 2 0 1 1-2.800 2.800l-.1-.1a1.700 1.700 0 0 0-1.800-.3 1.700 1.700 0 0 0-1 1.500V21a2 2 0 1 1-4 0v-.1a1.700 1.700 0 0 0-1.100-1.500 1.700 1.700 0 0 0-1.800.3l-.1.1a2 2 0 1 1-2.800-2.800l.1-.1a1.700 1.700 0 0 0 .3-1.800 1.700 1.700 0 0 0-1.500-1H3a2 2 0 1 1 0-4h.1a1.700 1.700 0 0 0 1.500-1.100 1.700 1.700 0 0 0-.3-1.800l-.1-.1a2 2 0 1 1 2.800-2.800l.1.100a1.700 1.700 0 0 0 1.800.3H9a1.700 1.700 0 0 0 1-1.500V3a2 2 0 1 1 4 0v.1a1.700 1.700 0 0 0 1 1.500 1.700 1.700 0 0 0 1.800-.3l.1-.1a2 2 0 1 1 2.800 2.800l-.1.1a1.700 1.700 0 0 0-.3 1.800V9a1.700 1.700 0 0 0 1.500 1H21a2 2 0 1 1 0 4h-.1a1.700 1.700 0 0 0-1.500 1z"/>','تنظیمات',openSettings);
     if(isSuper())add2('<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/>','مدیریت کل',adminModal);
-    {const v=el('div','mut','نسخه ۱۲');v.style.cssText='padding:18px 20px;text-align:right;font-size:12px;margin-top:auto';p.append(v)}
+    {const v=el('div','mut','نسخه ۱۴');v.style.cssText='padding:18px 20px;text-align:right;font-size:12px;margin-top:auto';p.append(v)}
   };
   draw();w.append(p);document.body.append(w);
 }
