@@ -868,13 +868,12 @@ async function googleViaBrowser(){
   const le=$('lerr');le.style.color='';le.textContent='';
   const code=gcode(),link=SITE+'?gsign='+code;
   HANDOFF=true;
-  try{window.open(link,'_blank')}catch(e){}
   let off=null,timer=null,done=false;
   const stop=()=>{if(off){try{off()}catch(e){}off=null}clearTimeout(timer);HANDOFF=false};
   const abort=msg=>{if(done)return;done=true;stop();$('modal').innerHTML='';if(msg)le.textContent=msg};
   modal((b,close)=>{
-    b.append(el('h3',null,'ورود با گوگل'),el('div','mut','صفحه‌ی گوگل باز شد. با حساب گوگلت وارد شو و بعد به همین برنامه برگرد؛ خودکار وارد می‌شوی.'));
-    const op=el('button','btn','باز کردن دوباره');op.onclick=()=>{try{window.open(link,'_blank')}catch(e){}};
+    b.append(el('h3',null,'ثبت‌نام / ورود با گوگل'),el('div','mut','شما در سایت ثبت‌نام کنید تا اینجا هم ثبت شوید. بعد از ثبت‌نام (با گوگل یا ایمیل) به همین برنامه برگرد؛ خودکار وارد می‌شوی.'));
+    const op=el('button','btn','باز کردن سایت و ثبت‌نام');op.onclick=()=>{try{window.open(link,'_blank')}catch(e){}};
     const cp=el('button','btn g','کپی لینک');cp.onclick=()=>copyT(link);
     const st=el('div','mut','منتظر تأیید در مرورگر...');
     const cc=el('button','btn g','لغو');cc.onclick=()=>abort('');
@@ -1855,7 +1854,7 @@ function openDrawer(){
     add2('<path d="M6 3h12v18l-6-4-6 4z"/>','پیام‌های ذخیره‌شده',g2(openSaved));
     add2('<circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.700 1.700 0 0 0 .3 1.800l.1.1a2 2 0 1 1-2.800 2.800l-.1-.1a1.700 1.700 0 0 0-1.800-.3 1.700 1.700 0 0 0-1 1.500V21a2 2 0 1 1-4 0v-.1a1.700 1.700 0 0 0-1.100-1.500 1.700 1.700 0 0 0-1.800.3l-.1.1a2 2 0 1 1-2.800-2.800l.1-.1a1.700 1.700 0 0 0 .3-1.800 1.700 1.700 0 0 0-1.500-1H3a2 2 0 1 1 0-4h.1a1.700 1.700 0 0 0 1.500-1.100 1.700 1.700 0 0 0-.3-1.800l-.1-.1a2 2 0 1 1 2.800-2.800l.1.100a1.700 1.700 0 0 0 1.800.3H9a1.700 1.700 0 0 0 1-1.500V3a2 2 0 1 1 4 0v.1a1.700 1.700 0 0 0 1 1.500 1.700 1.700 0 0 0 1.800-.3l.1-.1a2 2 0 1 1 2.800 2.800l-.1.1a1.700 1.700 0 0 0-.3 1.800V9a1.700 1.700 0 0 0 1.500 1H21a2 2 0 1 1 0 4h-.1a1.700 1.700 0 0 0-1.500 1z"/>','تنظیمات',openSettings);
     if(isSuper())add2('<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/>','مدیریت کل',adminModal);
-    {const v=el('div','mut','نسخه ۲۰');v.style.cssText='padding:18px 20px;text-align:right;font-size:12px;margin-top:auto';p.append(v)}
+    {const v=el('div','mut','نسخه ۲۱');v.style.cssText='padding:18px 20px;text-align:right;font-size:12px;margin-top:auto';p.append(v)}
   };
   draw();w.append(p);document.body.append(w);
 }
