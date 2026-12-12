@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.vercel.macuan.twa",
+    "sha256_cert_fingerprints": ["DF:89:C3:36:46:CA:41:AF:DF:2B:EB:55:63:BA:57:47:16:E0:38:64:CC:96:AB:73:96:18:3B:9C:8D:72:5C:E1"]
+  }
+}]
