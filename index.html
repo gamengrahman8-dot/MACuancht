@@ -636,6 +636,11 @@ body.tg:not(.light) #nav button.on{color:#fff}body.tg:not(.light) #nav button.on
 .egrid button{font-size:32px!important;height:50px!important;transition:transform .12s}
 .egrid button:active{transform:scale(1.5);background:none!important}
 .egrid{grid-template-columns:repeat(7,1fr)!important;gap:4px!important}
+
+html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+button,.row,.av,#nav,#brand,.ib,.btn{-webkit-user-select:none;user-select:none}
+input,textarea,.m,.ut{-webkit-user-select:text;user-select:text}
+body{padding-top:env(safe-area-inset-top)}
 </style>
 </head>
 <body>
@@ -900,7 +905,7 @@ function applyS(){
   document.body.classList.toggle('light',light);
   const tg=S.theme==='telegram';document.body.classList.toggle('tg',tg);document.body.classList.remove('wp');{const ch=$('chat');if(ch){ch.classList.toggle('wp',S.bg==='macuan');ch.style.background=S.bg==='macuan'?(light?'linear-gradient(rgba(238,240,247,.88),rgba(238,240,247,.88)),url(/bg.jpg?v=3) center/cover #eef0f7':'linear-gradient(rgba(6,12,22,.12),rgba(6,12,22,.12)),url(/bg.jpg?v=3) center/cover #0b1220'):''}}
   if(tg){if(light){r.setProperty('--a','#3390ec');r.setProperty('--b','#2481cc');r.setProperty('--me','linear-gradient(#3390ec,#3390ec)')}
-    const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=light?'#ffffff':'#17212b';
+    const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=light?'#ffffff':'#000000';
     if(S.bg==='tg'){document.body.style.background=light?tgTile().replace(/%23fff/g,'%23305020')+',linear-gradient(160deg,#d6e4b8,#9fc9a0)':tgTile()+',#0e1621';return}}
   if(S.bg==='macuan'){document.body.style.background=light?'#eef0f7':'#000';return}
   if(light&&!(S.bg==='img'&&S.bgImg)){document.body.style.background='radial-gradient(800px 520px at 85% -10%,color-mix(in srgb,var(--a) 22%,transparent),transparent),radial-gradient(700px 500px at -10% 110%,color-mix(in srgb,var(--b) 20%,transparent),transparent),#eef0f7';return}
@@ -1036,7 +1041,7 @@ if(HPAGE){
   c.append(lg,t,bt,er);w.append(c);document.body.append(w);
 }
 const AERR={'auth/invalid-credential':'ایمیل یا رمز عبور اشتباه است','auth/wrong-password':'ایمیل یا رمز عبور اشتباه است','auth/user-not-found':'ایمیل یا رمز عبور اشتباه است','auth/invalid-email':'ایمیل معتبر نیست','auth/email-already-in-use':'این ایمیل قبلاً ثبت شده است','auth/weak-password':'رمز عبور حداقل ۶ کاراکتر باشد','auth/missing-password':'رمز عبور را وارد کن','auth/operation-not-allowed':'ورود با ایمیل در Firebase فعال نیست','auth/too-many-requests':'تلاش بیش از حد؛ کمی بعد دوباره امتحان کن','auth/network-request-failed':'اتصال برقرار نشد'};
-const authErr=e=>AERR[e.code]||('ورود انجام نشد: '+e.code);
+const authErr=e=>e.code==='auth/quota-exceeded'?'سهمیه‌ی ارسال ایمیل Firebase برای امروز تمام شده؛ با ایمیل و رمز وارد شو یا فردا دوباره تلاش کن':AERR[e.code]||('ورود انجام نشد: '+e.code);
 const emailAuth=async mode=>{
   const em=$('lem').value.trim(),pw=$('lpw').value,le=$('lerr');le.style.color='';le.textContent='';
   if(!em||!pw){le.textContent='ایمیل و رمز عبور را وارد کن';return}
