@@ -871,18 +871,20 @@ async function googleViaBrowser(rc){
   try{localStorage.setItem('mc_gcode',JSON.stringify({c:code,t:Date.now()}))}catch(e){}
   HANDOFF=true;
   if(!rc){try{window.open(link,'_blank')}catch(e){}}
+  try{if(!auth.currentUser)await signInAnonymously(auth)}catch(e){if(e.code==='auth/network-request-failed'){HANDOFF=false;le.textContent='اتصال برقرار نشد؛ دوباره تلاش کن';return}}
   let off=null,timer=null,done=false,vis=null;
   const stop=()=>{if(off){try{off()}catch(e){}off=null}clearTimeout(timer);HANDOFF=false;if(vis)document.removeEventListener('visibilitychange',vis)};
-  const abort=msg=>{if(done)return;done=true;stop();try{localStorage.removeItem('mc_gcode')}catch(e){}$('modal').innerHTML='';if(msg)le.textContent=msg};
+  const abort=msg=>{if(done)return;done=true;stop();try{localStorage.removeItem('mc_gcode')}catch(e){}$('modal').innerHTML='';signOut(auth).catch(()=>{});if(msg)le.textContent=msg};
   let st;
   const handle=async s=>{
-    const v=s.val();if(!v||!v.id||done)return;done=true;stop();try{localStorage.removeItem('mc_gcode')}catch(e){}
+    const v=s.val();if(!v||!v.id||done)return;done=true;stop();HANDOFF=true;try{localStorage.removeItem('mc_gcode')}catch(e){}
     if(st)st.textContent='در حال ورود...';
     try{
       const cred=GoogleAuthProvider.credential(v.id);
       remove(ref(db,'gauth/'+code)).catch(()=>{});
       await signInWithCredential(auth,cred);$('modal').innerHTML='';
     }catch(e){$('modal').innerHTML='';signOut(auth).catch(()=>{});le.textContent='ورود انجام نشد: '+(e.code||e.message||'')}
+    HANDOFF=false;
   };
   const chk=async()=>{try{await handle(await get(ref(db,'gauth/'+code)))}catch(e){if(st&&!done)st.textContent='خطا در خواندن: '+(e.code||e.message||'')}};
   modal((b,close)=>{
