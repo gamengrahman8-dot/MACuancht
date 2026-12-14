@@ -663,6 +663,24 @@ body.tg:not(.light) .row,body.tg:not(.light) .card{border-color:rgba(255,255,255
 .vlist{display:flex;flex-direction:column;gap:10px;padding:14px;overflow:auto;flex:1}.vth{flex:none;width:100%;aspect-ratio:16/9;max-height:110px;border:2px solid transparent;border-radius:14px;background:#222 center/cover}.vth.on{border-color:#3390ec}
 .vyt{text-align:center;padding:12px;color:#86b8f5;font-size:13px}
 .vcard{position:relative}
+
+#asst{position:fixed;inset:0;z-index:99980;background:#000;color:#fff;display:flex;flex-direction:column;direction:rtl}
+.astop{display:flex;align-items:center;gap:10px;padding:12px 14px}.astop b{flex:1;font-size:18px}.astop .ib{color:#fff}
+.asmodes{display:flex;gap:8px;overflow:auto;padding:4px 14px 10px}.asmode,.aschip{flex:none;border:1px solid #2a2a2a;background:#111;color:#e8e8e8;border-radius:18px;padding:8px 14px;font-size:13.5px;white-space:nowrap}.asmode.on,.aschip.on{background:#fff;color:#000;border-color:#fff}
+.aschat{flex:1;overflow:auto;padding:8px 14px 16px;display:flex;flex-direction:column;gap:14px}
+.ashi{margin:auto;text-align:center;padding:20px}.asspark{font-size:44px}.ashi h2{margin:8px 0 4px;font-size:26px}
+.asm{display:flex;flex-direction:column;gap:4px;max-width:100%}.asm.u{align-items:flex-start}
+.asub{background:#1c1c1e;border-radius:20px 20px 20px 6px;padding:11px 16px;font-size:15.5px;line-height:1.7;max-width:88%;white-space:pre-wrap;word-break:break-word}
+.astx{font-size:15.5px;line-height:1.85;color:#fff;white-space:normal;word-break:break-word}.asfile{font-size:12px;color:#9aa;margin-bottom:4px}
+.asact{display:flex;gap:4px}.asact button{background:none;border:0;color:#8e8e93;font-size:12.5px;padding:4px 8px;border-radius:10px}.asact button:active{background:#1c1c1e}
+.ascode{direction:ltr;background:#111;border:1px solid #262626;border-radius:12px;overflow:hidden;margin:6px 0}.ascodeh{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:#1a1a1a;font-size:12px;color:#9aa}.ascodeh button{background:none;border:0;color:#7ab7ff}
+.ascode pre{margin:0;padding:12px;overflow:auto;font-size:13px;line-height:1.55;color:#e6e6e6;white-space:pre}
+.asdots{display:flex;gap:5px;padding:8px 0}.asdots i{width:8px;height:8px;border-radius:50%;background:#8e8e93;animation:asd 1s infinite}.asdots i:nth-child(2){animation-delay:.15s}.asdots i:nth-child(3){animation-delay:.3s}@keyframes asd{50%{transform:translateY(-6px);background:#fff}}
+.aschips{display:flex;gap:8px;overflow:auto;padding:4px 14px}
+.asprev{display:flex;align-items:center;gap:10px;margin:0 14px;padding:8px 12px;background:#111;border-radius:14px;font-size:13px}.asprev img{width:44px;height:44px;object-fit:cover;border-radius:8px}.asprev span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.asprev button{background:none;border:0;color:#aaa;font-size:16px}
+.asbar{display:flex;align-items:flex-end;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.asbar textarea{flex:1;max-height:140px;resize:none;border:0;background:#1c1c1e;color:#fff;border-radius:22px;padding:12px 16px;font:inherit;font-size:15.5px;line-height:1.5}
+.asb{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#1c1c1e;display:flex;align-items:center;justify-content:center}.asb svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.asend{background:#fff}.asend svg{stroke:#000}
 </style>
 </head>
 <body>
@@ -731,7 +749,7 @@ window.addEventListener('offline',function(){window.__conn(true)});
     <nav id="nav">
       <button data-v="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>تنظیمات</button>
       <button data-v="contacts"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>مخاطبین</button>
-      <button data-v="services"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>خدمات</button>
+      <button data-v="services"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>خدمات</button><button data-v="assist"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>دستیار ماکو</button>
       <button data-v="chats" class="on"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>گفت‌وگو</button>
     </nav>
   </aside>
@@ -836,7 +854,7 @@ const VERIFIED=['macuan','sport'],verIds=new Set();
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e};
 let me=null,uid=null,cur=null,curData=null,stopMsgs=null,stopX=null,chats={},watchers={},ucache={},avTmp=null,tab='',openedAt=0,reads={},pres=null,typers=0,started=false,msgSeen={};const pendSeen=[];
 const botId=()=>'bot_'+uid,savedId=()=>'saved_'+uid,isPin=id=>id===botId()||id===savedId();
-const pins=()=>({bot:{type:'bot',name:'هوش مصنوعی ماکوان',icon:'✨',sub:'هر سؤالی داری بپرس',members:{[uid]:true}},saved:{type:'saved',name:'پیام‌های ذخیره‌شده',photo:'',icon:'\u0001sv',sub:'مخصوص خودت',members:{[uid]:true}}});
+const pins=()=>({bot:{type:'bot',name:'ربات ماکوان',icon:'M',sub:'پاسخ‌گوی خودکار ماکوان',members:{[uid]:true}},saved:{type:'saved',name:'پیام‌های ذخیره‌شده',photo:'',icon:'\u0001sv',sub:'مخصوص خودت',members:{[uid]:true}}});
 const isOwner=d=>!!d&&d.owner===uid,isAdm=d=>!!(d&&d.admins&&d.admins[uid]),staff=d=>isOwner(d)||isAdm(d);
 const kind=d=>d.type==='channel'?'کانال':'گروه';
 const toast=t=>{const d=el('div','',t);d.id='toast';document.body.append(d);setTimeout(()=>d.remove(),2400)};
@@ -1245,6 +1263,93 @@ async function welcome(){
 }
 const T=(f,e)=>LANG==='fa'?f:e;
 const AIH=[];
+
+/* ---------- دستیار ماکو ---------- */
+const AMODES={general:['✨','عمومی',['یک ایده برای امروز بده','این متن را خلاصه کن','یک جمله انگیزشی بگو']],code:['💻','کدنویسی',['یک تابع مرتب‌سازی بنویس','این کد را توضیح بده','باگ کدم را پیدا کن']],study:['📚','درس خواندن',['برنامه مطالعه برایم بنویس','این مبحث را ساده توضیح بده','از من سؤال بپرس']],learn:['🎓','آموزش',['آموزش آشپزی ساده','یک مهارت جدید یادم بده','آموزش زبان انگلیسی']],science:['🔬','سؤال علمی',['چرا آسمان آبی است؟','سیاه‌چاله چیست؟','فتوسنتز چگونه کار می‌کند؟']]};
+function openAssistant(){
+  if($('asst'))return;
+  let mode='general',fast=false,hist=[],busy=false,file=null,editing=null;
+  try{hist=JSON.parse(localStorage.getItem('mc_ai_'+uid)||'[]')}catch(e){}
+  const w=el('div');w.id='asst';
+  const top=el('div','astop'),bk=el('button','ib','→'),ti=el('b',null,'دستیار ماکو'),clr=el('button','ib','🗑');
+  top.append(bk,ti,clr);
+  const modes=el('div','asmodes');
+  const chat=el('div','aschat'),chips=el('div','aschips'),prev=el('div','asprev hide');
+  const bar=el('div','asbar'),att=el('button','asb'),inp=el('textarea'),snd=el('button','asb asend');
+  att.innerHTML='<svg viewBox="0 0 24 24"><path d="M21 12l-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg>';
+  snd.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  inp.rows=1;inp.placeholder='از دستیار ماکو بپرس...';
+  const fi=el('input');fi.type='file';fi.accept='image/*,video/*,.pdf,.txt,.doc,.docx';fi.style.display='none';
+  bar.append(att,inp,snd);w.append(top,modes,chat,chips,prev,bar,fi);document.body.append(w);
+  const save=()=>{try{localStorage.setItem('mc_ai_'+uid,JSON.stringify(hist.slice(-30).map(m=>({role:m.role,text:m.text}))))}catch(e){}};
+  const close=()=>w.remove();bk.onclick=close;
+  const fmt=(t,box)=>{
+    const parts=t.split(/```/);
+    parts.forEach((p,i)=>{
+      if(i%2){const nl=p.indexOf('\n'),code=nl>-1?p.slice(nl+1):p,pre=el('div','ascode'),h=el('div','ascodeh'),lang=el('span',null,(nl>-1?p.slice(0,nl):'').trim()||'code'),cp=el('button',null,'کپی');cp.onclick=()=>{copyT(code.replace(/\n$/,''));toast('کپی شد')};h.append(lang,cp);const pr=document.createElement('pre');pr.textContent=code.replace(/\n$/,'');pre.append(h,pr);box.append(pre)}
+      else if(p.trim()){const d=el('div','astx');p.trim().split(/\n/).forEach((ln,k)=>{if(k)d.append(document.createElement('br'));ln.split(/\*\*(.+?)\*\*/).forEach((seg,j)=>{if(!seg)return;if(j%2){const b=document.createElement('b');b.textContent=seg;d.append(b)}else d.append(document.createTextNode(seg.replace(/^\s*[*-]\s+/,'• ')))})});box.append(d)}
+    });
+  };
+  const draw=()=>{
+    chat.innerHTML='';
+    if(!hist.length){
+      const hi=el('div','ashi');hi.append(el('div','asspark','✨'),el('h2',null,'سلام '+((me&&me.name)||'')+'!'),el('div','mut','من دستیار ماکو هستم؛ هر چه می‌خواهی بپرس یا عکس، ویدیو و فایل بفرست.'));chat.append(hi);
+    }
+    hist.forEach((m,i)=>{
+      const row=el('div','asm '+(m.role==='user'?'u':'a'));
+      if(m.role==='user'){const b=el('div','asub');if(m.fname)b.append(el('div','asfile','📎 '+m.fname));if(m.text)b.append(document.createTextNode(m.text));row.append(b)}
+      else fmt(m.text,row);
+      const act=el('div','asact');
+      const cp=el('button',null,'⧉ کپی');cp.onclick=()=>{copyT(m.text);toast('کپی شد')};act.append(cp);
+      if(m.role==='user'){const ed=el('button',null,'✎ ویرایش');ed.onclick=()=>{if(busy)return;inp.value=m.text;hist=hist.slice(0,i);save();draw();inp.focus();grow()};act.append(ed)}
+      else if(i===hist.length-1){const rg=el('button',null,'↻ دوباره');rg.onclick=()=>{if(busy)return;hist.pop();save();ask()};act.append(rg)}
+      row.append(act);chat.append(row);
+    });
+    if(busy){const th=el('div','asm a');th.append(el('div','asdots','<i></i><i></i><i></i>'));th.firstChild.innerHTML='<i></i><i></i><i></i>';chat.append(th)}
+    chat.scrollTop=chat.scrollHeight;
+    chips.innerHTML='';
+    const fb=el('button','aschip'+(fast?' on':''),'⚡ پاسخ سریع');fb.onclick=()=>{fast=!fast;draw()};chips.append(fb);
+    if(!hist.length)AMODES[mode][2].forEach(q=>{const c=el('button','aschip',q);c.onclick=()=>send(q);chips.append(c)});
+  };
+  const drawModes=()=>{modes.innerHTML='';Object.entries(AMODES).forEach(([k,v])=>{const b=el('button','asmode'+(k===mode?' on':''),v[0]+' '+v[1]);b.onclick=()=>{mode=k;drawModes();draw()};modes.append(b)})};
+  const grow=()=>{inp.style.height='auto';inp.style.height=Math.min(140,inp.scrollHeight)+'px'};
+  inp.oninput=grow;
+  att.onclick=()=>fi.click();
+  fi.onchange=async()=>{
+    const f=fi.files[0];fi.value='';if(!f)return;
+    if(f.size>20*1024*1024)return toast('حجم فایل زیاد است');
+    let d;
+    if(f.type.startsWith('image/'))d=await shrink(f,1280,.8);
+    else{if(f.size>2.8*1024*1024)return toast('حجم فایل برای دستیار حداکثر ۳ مگابایت است');d=await readURL(f)}
+    file={mime:(d.match(/^data:([^;]+)/)||[])[1]||f.type||'application/octet-stream',data:d.split(',')[1],name:f.name};
+    prev.classList.remove('hide');prev.innerHTML='';
+    if(file.mime.startsWith('image/')){const im=new Image();im.src=d;prev.append(im)}
+    const nm=el('span',null,'📎 '+f.name),x=el('button',null,'✕');x.onclick=()=>{file=null;prev.classList.add('hide')};prev.append(nm,x);
+  };
+  async function ask(){
+    busy=true;draw();
+    try{
+      const tk=await auth.currentUser.getIdToken();
+      const msgs=hist.map((m,i)=>({role:m.role,text:m.text,files:i===hist.length-1&&m.file?[m.file]:undefined}));
+      const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:tk,messages:msgs,mode,fast})});
+      const j=await r.json();
+      if(r.status===429)hist.push({role:'model',text:'کمی آهسته‌تر؛ چند ثانیه بعد دوباره بپرس.'});
+      else if(!r.ok||!j.text)throw 0;
+      else hist.push({role:'model',text:j.text});
+    }catch(e){hist.push({role:'model',text:'الان نمی‌توانم پاسخ بدهم. اینترنت را چک کن و چند لحظه بعد دوباره امتحان کن.'})}
+    busy=false;hist.forEach(m=>{if(m.file&&m!==hist[hist.length-2])delete m.file});save();draw();
+  }
+  function send(t){
+    t=(t||inp.value).trim();if((!t&&!file)||busy)return;
+    const m={role:'user',text:t||'این فایل را بررسی کن'};if(file){m.file={mime:file.mime,data:file.data};m.fname=file.name}
+    hist.push(m);inp.value='';grow();file=null;prev.classList.add('hide');save();ask();
+  }
+  snd.onclick=()=>send();
+  inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&innerWidth>760){e.preventDefault();send()}};
+  clr.onclick=()=>{if(busy)return;hist=[];save();draw()};
+  drawModes();draw();
+}
+
 async function aiReply(raw){
   AIH.push({role:'user',text:raw});if(AIH.length>12)AIH.shift();
   const out=txt=>push(ref(db,'messages/'+botId()),{uid:'bot',ts:Date.now(),text:txt});
@@ -1259,7 +1364,6 @@ async function aiReply(raw){
 }
 function botReply(t){
   const raw=t.trim();
-  if(raw.length>14||/[؟?]/.test(raw))return aiReply(raw);
   t=raw.toLowerCase();const has=(...k)=>k.some(x=>t.includes(x));let r;
   if(has('راهنما','help','دستور','commands'))r=T('دستورهای ربات:\n- ساعت: تاریخ و ساعت الان\n- پروفایل: اطلاعات حساب تو\n- پشتیبانی: راه تماس با پشتیبانی\n- لینک: لینک سایت\n- کانال: کانال رسمی ماکوان\n- آمار: تعداد چت‌های تو','Bot commands:\n- time: current date and time\n- profile: your account info\n- support: how to contact support\n- link: website link\n- channel: official MACuan channel\n- stats: number of your chats');
   else if(has('سلام','درود','hello','hi'))r=T(`سلام ${me.name||''}. من ربات ماکوان هستم. برای دیدن دستورها بنویس: راهنما`,`Hello ${me.name||''}. I am the MACuan bot. Type "help" to see the commands.`);
@@ -1269,7 +1373,7 @@ function botReply(t){
   else if(has('لینک','سایت','link','site'))r=SITE;
   else if(has('کانال','channel'))r=T('کانال رسمی ماکوان: @','Official MACuan channel: @')+OFFICIAL+'\n'+SITE+'?c='+OFFICIAL;
   else if(has('آمار','stats'))r=T('تعداد چت‌های تو: ','Your chats: ')+Object.keys(chats).length;
-  else return aiReply(raw);
+  else r=T('متوجه نشدم. برای دیدن دستورها بنویس: راهنما','I did not understand. Type "help" to see the commands.');
   setTimeout(()=>push(ref(db,'messages/'+botId()),{uid:'bot',ts:Date.now(),text:r}),500);
 }
 
@@ -1314,7 +1418,6 @@ function renderList(){
     x.append(ic,tt);if(tab!=='__arch')x.append(el('em',null,na.toLocaleString(LOC)));
     x.onclick=()=>{tab=tab?'':'__arch';renderTabs();renderList()};L.append(x);
   }
-  if(!tab)L.append(rowFor(botId(),p.bot,()=>openChat(botId(),p.bot),true));
   pa.forEach(([id,d])=>L.append(rowFor(id,d,()=>openChat(id,isPin(id)?(id===savedId()?pins().saved:d):undefined),true)));
   if(tab==='maku')L.append(rowFor(botId(),p.bot,()=>openChat(botId(),p.bot)));
   if(!arr.length&&tab!=='maku')L.append(el('div','empty','چتی در این بخش نیست.\nبا جست‌وجوی آیدی کسی را پیدا کن یا گروه بساز.'));
@@ -2427,7 +2530,7 @@ function showView(v){
   if(v==='posts'){feedMode=null;loadFeed()}else{postOffs.forEach(f=>{try{f()}catch(e){}});postOffs=[]}
   if(v==='chats')renderList();
 }
-$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='menu'){e.stopPropagation();openDrawer();return}if(b.dataset.v==='contacts'){e.stopPropagation();if(GUEST)return guestMsg();contactsModal();return}showView(b.dataset.v==='profile'?'settings':b.dataset.v)};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='menu'){e.stopPropagation();openDrawer();return}if(b.dataset.v==='assist'){e.stopPropagation();if(GUEST)return guestMsg();openAssistant();return}if(b.dataset.v==='contacts'){e.stopPropagation();if(GUEST)return guestMsg();contactsModal();return}showView(b.dataset.v==='profile'?'settings':b.dataset.v)};
 $('menuBtn').onclick=e=>{e.stopPropagation();openDrawer()};
 
 /* ---------- contacts ---------- */
