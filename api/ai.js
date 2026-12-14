@@ -55,20 +55,36 @@ module.exports = async (req, res) => {
     const models = [process.env.AI_MODEL, 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'].filter(Boolean);
     const body = JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents, generationConfig: { maxOutputTokens: fast ? 300 : 1500, temperature: 0.7 } });
     let text = '', detail = '';
-    for (const m of models) {
-      const rr = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
+    const G = 'https://generativelanguage.googleapis.com/v1beta/models/';
+    const tryModel = async m => {
+      const rr = await fetch(G + m + ':generateContent', {
         method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY }, body
       });
       const r = await rr.json().catch(() => ({}));
-      text = r && r.candidates && r.candidates[0] && r.candidates[0].content && r.candidates[0].content.parts.map(p => p.text || '').join('');
-      if (text) break;
-      detail = m + ': ' + rr.status + ' ' + ((r.error && r.error.message) || 'empty').slice(0, 160);
-      if (rr.status === 400 || rr.status === 401 || rr.status === 403) break;
+      const t = r && r.candidates && r.candidates[0] && r.candidates[0].content && r.candidates[0].content.parts.map(p => p.text || '').join('');
+      if (!t) detail += m + ' ' + rr.status + ' ' + ((r.error && r.error.message) || 'empty').slice(0, 70) + ' | ';
+      return { t, st: rr.status };
+    };
+    const tried = new Set();
+    for (const m of models) {
+      tried.add(m);
+      const x = await tryModel(m);
+      if (x.t) { text = x.t; break; }
+      if (x.st === 401 || x.st === 403) break;
     }
-    if (!text) return res.status(502).json({ error: 'empty', detail });
+    if (!text && !/ 40[13] /.test(detail)) {
+      try {
+        const lr = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', { headers: { 'x-goog-api-key': process.env.GEMINI_API_KEY } }).then(r => r.json());
+        const list = ((lr && lr.models) || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace('models/', ''))
+          .filter(n => /flash|pro/.test(n) && !/image|tts|live|audio|embed|thinking|exp|preview/.test(n) && !tried.has(n));
+        for (const m of list.slice(0, 4)) { const x = await tryModel(m); if (x.t) { text = x.t; break; } }
+        if (!text && !list.length) detail += 'models: ' + ((lr && lr.models && lr.models.map(m => m.name).slice(0, 6).join(',')) || JSON.stringify(lr).slice(0, 100));
+      } catch (e) {}
+    }
+    if (!text) return res.status(502).json({ error: 'empty', detail: detail.slice(-420) });
     res.status(200).json({ text: text.trim() });
   } catch (e) {
     res.status(500).json({ error: 'fail' });
   }
 };
-  
+      
