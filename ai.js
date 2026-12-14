@@ -36,12 +36,20 @@ module.exports = async (req, res) => {
       return { role: m.role === 'model' ? 'model' : 'user', parts };
     });
     const sys = BASE + (MODES[mode] || '') + (fast ? ' Answer very briefly and quickly (at most 4 sentences).' : '');
-    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent?key=' + process.env.GEMINI_API_KEY, {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents, generationConfig: { maxOutputTokens: fast ? 300 : 1500, temperature: 0.7 } })
-    }).then(r => r.json());
-    const text = r && r.candidates && r.candidates[0] && r.candidates[0].content && r.candidates[0].content.parts.map(p => p.text || '').join('');
-    if (!text) return res.status(502).json({ error: 'empty' });
+    const models = [process.env.AI_MODEL, 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'].filter(Boolean);
+    const body = JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents, generationConfig: { maxOutputTokens: fast ? 300 : 1500, temperature: 0.7 } });
+    let text = '', detail = '';
+    for (const m of models) {
+      const rr = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
+        method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY }, body
+      });
+      const r = await rr.json().catch(() => ({}));
+      text = r && r.candidates && r.candidates[0] && r.candidates[0].content && r.candidates[0].content.parts.map(p => p.text || '').join('');
+      if (text) break;
+      detail = m + ': ' + rr.status + ' ' + ((r.error && r.error.message) || 'empty').slice(0, 160);
+      if (rr.status === 400 || rr.status === 401 || rr.status === 403) break;
+    }
+    if (!text) return res.status(502).json({ error: 'empty', detail });
     res.status(200).json({ text: text.trim() });
   } catch (e) {
     res.status(500).json({ error: 'fail' });

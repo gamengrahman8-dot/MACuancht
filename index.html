@@ -1334,7 +1334,7 @@ function openAssistant(){
       const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:tk,messages:msgs,mode,fast})});
       const j=await r.json();
       if(r.status===429)hist.push({role:'model',text:'کمی آهسته‌تر؛ چند ثانیه بعد دوباره بپرس.'});
-      else if(!r.ok||!j.text)throw 0;
+      else if(!r.ok||!j.text){hist.push({role:'model',text:'پاسخ نیامد'+(j.detail?'\n('+j.detail+')':(j.error==='nokey'?'\n(کلید روی سرور ثبت نشده)':''))});}
       else hist.push({role:'model',text:j.text});
     }catch(e){hist.push({role:'model',text:'الان نمی‌توانم پاسخ بدهم. اینترنت را چک کن و چند لحظه بعد دوباره امتحان کن.'})}
     busy=false;hist.forEach(m=>{if(m.file&&m!==hist[hist.length-2])delete m.file});save();draw();
