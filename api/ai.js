@@ -3,7 +3,7 @@
 const FB_KEY = process.env.FIREBASE_API_KEY || 'AIzaSyChUirrjcWTE7jLMFGH0k21Zhyl5WrLFmQ';
 const MODEL = process.env.AI_MODEL || 'gemini-2.0-flash';
 const hits = new Map();
-const BASE = 'You are "Maku Assistant" (دستیار ماکو), the helpful AI assistant inside the MACuan Cht messenger. Answer in the same language as the user (Persian by default), clearly and in a friendly way. Use short paragraphs and, when useful, bullet lists. Put code in fenced code blocks. Politely refuse harmful or illegal requests.';
+const BASE = 'You are "Maku Assistant" (دستیار ماکو), the helpful AI assistant inside the MACuan Cht messenger. Answer in the same language as the user (Persian by default), clearly and in a friendly way. Use short paragraphs and, when useful, bullet lists. Put code in fenced code blocks. Politely refuse harmful or illegal requests. NEVER use emojis or emoticons in any answer; use plain text only.';
 const MODES = {
   general: '',
   code: ' Mode: programming helper. Give correct, working, well-commented code, explain briefly, mention edge cases, and ask for missing details only if essential.',
@@ -16,7 +16,7 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
   try {
-    const { token, messages, mode, fast } = req.body || {};
+    const { token, messages, mode, fast, image } = req.body || {};
     if (!token || !Array.isArray(messages) || !messages.length) return res.status(400).json({ error: 'bad' });
     const v = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FB_KEY, {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idToken: token })
@@ -27,7 +27,23 @@ module.exports = async (req, res) => {
     if (h.length >= 12) return res.status(429).json({ error: 'rate' });
     h.push(now); hits.set(uid, h);
     if (!process.env.GEMINI_API_KEY) return res.status(500).json({ error: 'nokey' });
-    const last = messages.length - 1;
+    if (image) {
+      const prompt = String((messages[messages.length - 1] || {}).text || '').slice(0, 800);
+      const imgModels = [process.env.AI_IMAGE_MODEL, 'gemini-2.5-flash-image', 'gemini-2.0-flash-preview-image-generation', 'gemini-2.0-flash-exp-image-generation'].filter(Boolean);
+      let detailI = '';
+      for (const m of imgModels) {
+        const rr = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
+          method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+          body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseModalities: ['TEXT', 'IMAGE'] } })
+        });
+        const r = await rr.json().catch(() => ({}));
+        const parts = (r && r.candidates && r.candidates[0] && r.candidates[0].content && r.candidates[0].content.parts) || [];
+        const ip = parts.find(p => p.inlineData && p.inlineData.data);
+        if (ip) return res.status(200).json({ image: ip.inlineData.data, mime: ip.inlineData.mimeType || 'image/png' });
+        detailI = m + ': ' + rr.status + ' ' + ((r.error && r.error.message) || 'no image').slice(0, 140);
+      }
+      return res.status(502).json({ error: 'noimage', detail: detailI });
+    }
     const contents = messages.slice(-14).map((m, i, arr) => {
       const parts = [{ text: String(m.text || '').slice(0, 4000) || ' ' }];
       if (i === arr.length - 1 && Array.isArray(m.files)) {
