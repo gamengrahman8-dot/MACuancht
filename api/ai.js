@@ -65,6 +65,36 @@ module.exports = async (req, res) => {
       if (!t) detail += m + ' ' + rr.status + ' ' + ((r.error && r.error.message) || 'empty').slice(0, 70) + ' | ';
       return { t, st: rr.status };
     };
+    if (req.body.stream) {
+      for (const m of models) {
+        let rr;
+        try { rr = await fetch(G + m + ':streamGenerateContent?alt=sse', { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY }, body }); } catch (e) { continue; }
+        if (!rr.ok) { const r = await rr.json().catch(() => ({})); detail += m + ' ' + rr.status + ' ' + ((r.error && r.error.message) || '').slice(0, 70) + ' | '; if (rr.status === 401 || rr.status === 403) break; continue; }
+        res.status(200);
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        res.setHeader('X-Accel-Buffering', 'no');
+        const rd = rr.body.getReader(), dec = new TextDecoder();
+        let buf = '', sent = false;
+        for (;;) {
+          const { done, value } = await rd.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let k;
+          while ((k = buf.indexOf('\n')) >= 0) {
+            const line = buf.slice(0, k).trim(); buf = buf.slice(k + 1);
+            if (line.indexOf('data:') !== 0) continue;
+            try {
+              const j = JSON.parse(line.slice(5));
+              const t = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts ? j.candidates[0].content.parts.map(x => x.text || '').join('') : '';
+              if (t) { res.write(t); sent = true; }
+            } catch (e) {}
+          }
+        }
+        if (!sent) res.write('\u200b');
+        return res.end();
+      }
+      return res.status(502).json({ error: 'empty', detail: detail.slice(-420) });
+    }
     const tried = new Set();
     for (const m of models) {
       tried.add(m);
@@ -87,4 +117,4 @@ module.exports = async (req, res) => {
     res.status(500).json({ error: 'fail' });
   }
 };
-      
+          
