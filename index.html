@@ -1323,7 +1323,7 @@ function openAssistant(){
       else if(i===H.length-1){const rg=el('button',null,'دوباره');rg.onclick=()=>{if(busy)return;cur.msgs.pop();save();ask()};act.append(rg)}
       if(act.children.length)row.append(act);chat.append(row);
     });
-    if(busy){const th=el('div','asm a'),d=el('div','asdots');d.innerHTML='<i></i><i></i><i></i>';th.append(d);chat.append(th)}
+    if(busy&&(!H.length||H[H.length-1].role==='user')){const th=el('div','asm a'),d=el('div','asdots');d.innerHTML='<i></i><i></i><i></i>';th.append(d);chat.append(th)}
     chat.scrollTop=chat.scrollHeight;
     chips.innerHTML='';
     if(mode!=='image'){const fb=el('button','aschip'+(fast?' on':''),'پاسخ سریع');fb.onclick=()=>{fast=!fast;draw()};chips.append(fb)}
@@ -1358,7 +1358,14 @@ function openAssistant(){
         if(!done)H.push({role:'model',text:'',img:'https://image.pollinations.ai/prompt/'+encodeURIComponent(last.text)+'?width=768&height=768&nologo=true&seed='+(Date.now()%100000)});
       }else{
         const msgs=H.map((m,i)=>({role:m.role,text:m.text||'',files:i===H.length-1&&m.file?[m.file]:undefined}));
-        const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:tk,messages:msgs,mode,fast})});
+        const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:tk,messages:msgs,mode,fast,stream:true})});
+        if(r.ok&&r.body&&(r.headers.get('content-type')||'').includes('text/plain')){
+          const m={role:'model',text:''};H.push(m);
+          const rd=r.body.getReader(),dec=new TextDecoder();let acc='',lt=0;
+          for(;;){const{done,value}=await rd.read();if(done)break;acc+=dec.decode(value,{stream:true});m.text=acc.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u200b]/gu,'');const n=Date.now();if(n-lt>70){lt=n;draw()}}
+          if(!m.text.trim())m.text='پاسخ نیامد';
+          busy=false;cur.ts=Date.now();save();draw();return;
+        }
         const j=await r.json();
         if(r.status===429)H.push({role:'model',text:'کمی آهسته‌تر؛ چند ثانیه بعد دوباره بپرس.'});
         else if(!r.ok||!j.text)H.push({role:'model',text:'پاسخ نیامد'+(j.detail?'\n('+j.detail+')':(j.error==='nokey'?'\n(کلید روی سرور ثبت نشده)':''))});
